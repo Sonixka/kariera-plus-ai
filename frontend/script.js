@@ -1,4 +1,3 @@
-console.log("🔥 NOVÝ SCRIPT.JS SE NAČETL");
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -481,17 +480,40 @@ function searchJobs() {
 }
 
 async function changeStatus(id, status) {
-  await fetch(`http://127.0.0.1:8000/jobs/${id}/status`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      status: status,
-    }),
-  });
+  const token = localStorage.getItem("access_token");
 
-  loadJobs();
+  if (!token) {
+    showToast("❌ Nejste přihlášeni.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/jobs/${id}/status`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        status: status,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Změna stavu selhala:", data);
+      showToast("❌ Stav nabídky se nepodařilo změnit.");
+      return;
+    }
+
+    await loadJobs();
+
+    showToast(`✅ Stav změněn na: ${status}`);
+  } catch (error) {
+    console.error("Chyba při změně stavu:", error);
+    showToast("❌ Chyba při komunikaci se serverem.");
+  }
 }
 
 function applyFilters() {
@@ -609,7 +631,6 @@ async function searchWithAI() {
 
     const data = await response.json();
 
-    console.log("AI odpověď:", data);
 
     if (data.jobs.length === 0) {
       results.innerHTML = `

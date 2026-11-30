@@ -6,41 +6,44 @@ Kariéra+ AI je webová aplikace, která pomáhá uchazečům o zaměstnání or
 
 Aplikace je zaměřena na český pracovní trh. Při vyhledávání využívá data MPSV a služby Jooble a StartupJobs. AI funkce využívají Google Gemini a komunikují v češtině.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.13+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/JavaScript-Frontend-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/Google-Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
-</p>
+![Python](https://img.shields.io/badge/Python-3.13+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Google Gemini](https://img.shields.io/badge/Google-Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
 
 ---
 
 ## ✨ Hlavní funkce
 
 ### 👤 Uživatelský účet
+
 - Registrace a přihlášení uživatelů.
 - Zabezpečení pomocí JWT autentizace.
 - Oddělená správa pracovních nabídek jednotlivých uživatelů.
 
 ### 💼 Správa pracovních nabídek
+
 - Přidávání, úprava a mazání pracovních nabídek.
 - Evidence průběhu hledání zaměstnání.
 - Změna stavu nabídky podle průběhu výběrového řízení.
 
 ### 🔎 Vyhledávání zaměstnání
+
 - Vyhledávání podle pracovní pozice a lokality.
 - Propojení se zdroji MPSV, Jooble a StartupJobs.
 - Porovnávání pracovních nabídek se zadanými dovednostmi.
 - Výpočet a zobrazení míry shody s pracovní pozicí.
 
 ### 🤖 AI analýza
+
 - Analýza pracovních nabídek pomocí Google Gemini.
 - Nahrávání životopisů ve formátu PDF a DOCX.
 - Extrakce textu z dokumentů.
 - AI vyhodnocení životopisu a uložení výsledků pro přihlášeného uživatele.
 
 ### 🎯 Příprava na pracovní pohovor
+
 - Příprava na pracovní pohovor.
 - Vícekroková simulace pohovoru.
 - Vyhodnocení odpovědí a uložení závěrečného hodnocení.
@@ -50,7 +53,7 @@ Aplikace je zaměřena na český pracovní trh. Při vyhledávání využívá 
 ## 🛠️ Použité technologie
 
 | Oblast | Technologie |
-|---|---|
+| --- | --- |
 | Programovací jazyk | Python |
 | Backend | FastAPI, Uvicorn |
 | Datové modely | Pydantic |
@@ -163,7 +166,7 @@ Pro AI funkce je potřeba platný přístup ke Google Gemini API.
 ### 7. Spuštění aplikace
 
 ```bash
-python -m uvicorn backend.main:app --reload
+python -m uvicorn backend.main:app --reload --port 8000
 ```
 
 Po spuštění je aplikace dostupná na:
@@ -188,23 +191,14 @@ Projekt vzniká jako vlastní vývojářský projekt se zaměřením na Python, 
 
 ---
 
-<p align="center">
-  <b>Built with Python, curiosity and AI. ✨</b>
-</p>
-
+## Built with Python, curiosity and AI ✨
 
 ## 📸 Ukázky aplikace
 
-<p align="center">
-  <img src="./Sn%C3%ADmek%20obrazovky%202026-11-14%20162427.png" width="48%" />
-  <img src="./Sn%C3%ADmek%20obrazovky%202026-11-14%20162454.png" width="48%" />
-</p>
+![Ukázka aplikace 1](./Sn%C3%ADmek%20obrazovky%202026-11-14%20162427.png)
+![Ukázka aplikace 2](./Sn%C3%ADmek%20obrazovky%202026-11-14%20162454.png)
 
-<p align="center">
-  <img src="./Sn%C3%ADmek%20obrazovky%202026-11-14%20173517.png" width="48%" />
-  <img src="./Sn%C3%ADmek%20obrazovky%202026-11-14%20173539.png" width="48%" />
-</p>
+![Ukázka aplikace 3](./Sn%C3%ADmek%20obrazovky%202026-11-14%20173517.png)
+![Ukázka aplikace 4](./Sn%C3%ADmek%20obrazovky%202026-11-14%20173539.png)
 
-<p align="center">
-  <img src="./Sn%C3%ADmek%20obrazovky%202026-11-14%20173559.png" width="70%" />
-</p>
+![Ukázka aplikace 5](./Sn%C3%ADmek%20obrazovky%202026-11-14%20173559.png)

@@ -1204,6 +1204,163 @@ select option {
   font-weight: 700;
 }
 
+.cv-ai-text .cv-analysis-section {
+  margin-top: 26px;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.045),
+    rgba(255, 255, 255, 0.018)
+  );
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.cv-ai-text .cv-analysis-section > h3 {
+  margin: -22px -22px 20px;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px 14px 0 0;
+  color: #00eaff;
+  font-size: 1.28rem;
+  line-height: 1.35;
+  letter-spacing: 0.1px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.cv-ai-text .cv-analysis-section h4 {
+  margin: 22px 0 12px;
+  padding: 10px 12px;
+  color: #cbd5ff;
+  font-size: 1.02rem;
+  border: 0;
+  border-left: 3px solid rgba(0, 234, 255, 0.55);
+  border-radius: 6px;
+  background: rgba(0, 234, 255, 0.045);
+  box-shadow: none;
+}
+
+.cv-ai-text .cv-analysis-section p:last-child {
+  margin-bottom: 0;
+}
+
+.cv-ai-text .cv-analysis-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 18px;
+  padding: 14px 18px 14px 34px;
+  border-radius: 10px;
+  background: rgba(5, 8, 22, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.cv-ai-text .cv-analysis-list li {
+  margin: 0;
+  padding: 2px 0;
+}
+
+.cv-ai-text .cv-position-group {
+  margin: 22px 0 12px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid rgba(34, 211, 238, 0.28);
+  border-radius: 0;
+  background: transparent;
+  color: #67e8f9;
+  font-size: 1.08rem;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.cv-ai-text .cv-job-card {
+  margin: 12px 0 16px;
+  padding: 18px;
+  border: 1px solid rgba(34, 211, 238, 0.16);
+  border-radius: 12px;
+  background: rgba(34, 211, 238, 0.035);
+}
+
+.cv-ai-text .cv-job-title {
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.25);
+  border-radius: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1.06rem;
+  font-weight: 900;
+  line-height: 1.5;
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.22);
+  box-shadow: none;
+}
+
+.cv-ai-text .cv-job-detail {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  gap: 10px;
+  margin-top: 8px;
+  color: #dbe4ff;
+  line-height: 1.55;
+}
+
+.cv-ai-text .cv-job-detail strong {
+  color: #67e8f9;
+  font-weight: 800;
+}
+
+.cv-ai-text .cv-job-detail span {
+  color: #dbe4ff;
+}
+
+.cv-history {
+  margin-top: 28px;
+  padding: 18px;
+  border-top: 1px solid rgba(0, 234, 255, 0.16);
+}
+
+.cv-history > h3 {
+  margin: 0 0 14px;
+  color: #67e8f9;
+  font-size: 1.05rem;
+}
+
+.cv-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.cv-history-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cv-history-item strong {
+  overflow-wrap: anywhere;
+}
+
+.cv-history-item span {
+  color: #aeb9dd;
+  font-size: 0.82rem;
+}
+
+.cv-history-item a {
+  flex: 0 0 auto;
+  color: #67e8f9;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .cv-back-button {
   margin-top: 10px;
 }
@@ -1258,12 +1415,13 @@ select option {
     rgba(5, 8, 22, 0.5) 100%
   );
 
-  border: 3px solid rgba(0, 234, 255, 0.7);
+  border: 4px solid var(--score-accent, #00eaff);
 
   box-shadow:
-    0 0 25px rgba(0, 234, 255, 0.2),
+    0 0 25px color-mix(in srgb, var(--score-accent, #00eaff) 30%, transparent),
     0 0 55px rgba(155, 92, 255, 0.08),
-    inset 0 0 20px rgba(0, 234, 255, 0.1);
+    inset 0 0 20px
+      color-mix(in srgb, var(--score-accent, #00eaff) 12%, transparent);
 }
 
 /* Samotné procento */
@@ -4089,4 +4247,423 @@ select option {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* =====================================================
+   KARIERA+ AI – PREMIUM REDESIGN VÝSLEDKŮ AI ANALÝZY CV
+   Pouze vzhled výsledků a historie analýz
+===================================================== */
+
+/* ZÁKLADNÍ VÝSLEDEK */
+
+#cvAnalysisResult {
+  color: #e8edf7;
+}
+
+#cvAnalysisResult .cv-ai-result {
+  margin-top: 28px;
+}
+
+#cvAnalysisResult .cv-ai-text {
+  color: #d7deeb;
+  font-size: 0.96rem;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+#cvAnalysisResult .cv-ai-text p {
+  margin: 13px 0 19px;
+  color: #cbd5e1;
+  line-height: 1.85;
+}
+
+#cvAnalysisResult .cv-ai-text strong {
+  color: #f1f5ff;
+  font-weight: 700;
+}
+
+/* HLAVNÍ SKÓRE */
+
+#cvAnalysisResult .cv-score-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin: 28px 0 38px;
+  padding: 28px 32px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 220, 255, 0.22);
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle at 12% 50%,
+      rgba(0, 220, 255, 0.13),
+      transparent 42%
+    ),
+    linear-gradient(125deg, #101c30, #111827 65%, #142238);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+#cvAnalysisResult .cv-score-circle {
+  flex: 0 0 142px;
+  width: 142px;
+  height: 142px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 5px solid rgba(0, 220, 255, 0.22);
+  background: radial-gradient(circle, #152b42 55%, #102033 100%);
+  box-shadow:
+    0 0 0 7px rgba(0, 220, 255, 0.045),
+    0 0 30px rgba(0, 220, 255, 0.16),
+    inset 0 0 22px rgba(0, 220, 255, 0.08);
+}
+
+#cvAnalysisResult .cv-score-circle span {
+  color: #42e8ff;
+  font-size: 2.7rem;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -2px;
+  text-shadow: 0 0 22px rgba(0, 220, 255, 0.3);
+}
+
+#cvAnalysisResult .cv-score-circle small {
+  margin-top: 7px;
+  color: #91a8c0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+#cvAnalysisResult .cv-score-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#cvAnalysisResult .cv-score-info h3 {
+  margin: 0 0 10px;
+  color: #f1f7ff;
+  font-size: 1.45rem;
+  font-weight: 750;
+  letter-spacing: -0.4px;
+}
+
+#cvAnalysisResult .cv-score-info p {
+  margin: 0;
+  color: #aabbd0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+}
+
+/* HLAVNÍ KAPITOLY ANALÝZY */
+
+#cvAnalysisResult .cv-analysis-section {
+  position: relative;
+  margin: 34px 0;
+  padding: 0 0 25px;
+  border: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#cvAnalysisResult .cv-analysis-section:last-child {
+  border-bottom: none;
+}
+
+#cvAnalysisResult .cv-analysis-section > h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 0 0 13px;
+  color: #f0f6ff;
+  font-size: 1.28rem;
+  line-height: 1.4;
+  font-weight: 750;
+  letter-spacing: -0.35px;
+  border: none;
+  border-bottom: 1px solid rgba(0, 220, 255, 0.24);
+}
+
+#cvAnalysisResult .cv-analysis-section > h3::before {
+  content: "";
+  flex: 0 0 4px;
+  width: 4px;
+  height: 25px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #42e8ff, #6385ff);
+  box-shadow: 0 0 13px rgba(0, 220, 255, 0.35);
+}
+
+/* BAREVNÉ ROZLIŠENÍ KAPITOL */
+
+#cvAnalysisResult .ai-heading-overall {
+  color: #42e8ff;
+}
+
+#cvAnalysisResult .ai-heading-experience {
+  color: #a5b4fc;
+}
+
+#cvAnalysisResult .ai-heading-skills {
+  color: #67e8c1;
+}
+
+#cvAnalysisResult .ai-heading-strengths {
+  color: #6ee7a8;
+}
+
+#cvAnalysisResult .ai-heading-missing {
+  color: #fbbf72;
+}
+
+#cvAnalysisResult .ai-heading-improve {
+  color: #c4b5fd;
+}
+
+#cvAnalysisResult .ai-heading-jobs {
+  color: #67d9ff;
+}
+
+#cvAnalysisResult .ai-heading-recommendation {
+  color: #8be9ff;
+}
+
+/* PODNADPISY */
+
+#cvAnalysisResult .cv-analysis-section h4 {
+  margin: 25px 0 10px;
+  color: #9eeaff;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  font-weight: 750;
+  letter-spacing: 0.05px;
+}
+
+#cvAnalysisResult .cv-analysis-section h4:first-child {
+  margin-top: 0;
+}
+
+/* TEXTY A SEZNAMY */
+
+#cvAnalysisResult .cv-analysis-list {
+  margin: 12px 0 22px;
+  padding-left: 23px;
+}
+
+#cvAnalysisResult .cv-analysis-list li {
+  margin: 9px 0;
+  padding-left: 5px;
+  color: #cbd5e1;
+  line-height: 1.8;
+}
+
+#cvAnalysisResult .cv-analysis-list li::marker {
+  color: #42dff7;
+}
+
+#cvAnalysisResult .cv-analysis-section p {
+  color: #cbd5e1;
+}
+
+/* SKUPINY PRACOVNÍCH POZIC */
+
+#cvAnalysisResult .cv-position-group {
+  margin: 22px 0;
+}
+
+#cvAnalysisResult .cv-position-group h4 {
+  margin-bottom: 13px;
+  color: #8be9ff;
+}
+
+/* DOPORUČENÉ PRACOVNÍ POZICE */
+
+#cvAnalysisResult .cv-job-card {
+  position: relative;
+  margin: 15px 0;
+  padding: 20px 22px;
+  border: 1px solid rgba(105, 158, 255, 0.18);
+  border-left: 3px solid #42dff7;
+  border-radius: 13px;
+  background: linear-gradient(
+    115deg,
+    rgba(24, 43, 68, 0.82),
+    rgba(17, 29, 47, 0.72)
+  );
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    background 0.2s ease;
+}
+
+#cvAnalysisResult .cv-job-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(66, 223, 247, 0.42);
+  background: linear-gradient(
+    115deg,
+    rgba(28, 53, 80, 0.9),
+    rgba(19, 34, 55, 0.85)
+  );
+}
+
+#cvAnalysisResult .cv-job-detail {
+  margin: 7px 0;
+  color: #b7c6d9;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+/* HISTORIE ANALÝZ */
+
+#cvAnalysisResult .cv-history {
+  margin-top: 35px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+#cvAnalysisResult .cv-history h3 {
+  margin: 0 0 18px;
+  color: #e8f6ff;
+  font-size: 1.2rem;
+  font-weight: 750;
+}
+
+#cvAnalysisResult .cv-history-item {
+  margin: 10px 0;
+  padding: 15px 18px;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 12px;
+  background: rgba(19, 33, 52, 0.65);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+#cvAnalysisResult .cv-history-item:hover {
+  border-color: rgba(0, 220, 255, 0.3);
+  background: rgba(24, 43, 66, 0.85);
+}
+
+/* MOBILNÍ ZOBRAZENÍ */
+
+@media (max-width: 700px) {
+  #cvAnalysisResult .cv-score-box {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 18px;
+    text-align: center;
+  }
+
+  #cvAnalysisResult .cv-score-circle {
+    flex-basis: 122px;
+    width: 122px;
+    height: 122px;
+  }
+
+  #cvAnalysisResult .cv-score-circle span {
+    font-size: 2.35rem;
+  }
+
+  #cvAnalysisResult .cv-score-info h3 {
+    font-size: 1.25rem;
+  }
+
+  #cvAnalysisResult .cv-analysis-section {
+    margin: 27px 0;
+    padding-bottom: 20px;
+  }
+
+  #cvAnalysisResult .cv-analysis-section > h3 {
+    font-size: 1.12rem;
+  }
+
+  #cvAnalysisResult .cv-analysis-section h4 {
+    font-size: 0.98rem;
+  }
+
+  #cvAnalysisResult .cv-job-card {
+    padding: 16px;
+  }
+
+  #cvAnalysisResult .cv-ai-text {
+    font-size: 0.92rem;
+  }
+}
+
+@media (max-width: 420px) {
+  #cvAnalysisResult .cv-score-circle {
+    flex-basis: 110px;
+    width: 110px;
+    height: 110px;
+  }
+
+  #cvAnalysisResult .cv-score-circle span {
+    font-size: 2.1rem;
+  }
+
+  #cvAnalysisResult .cv-analysis-section > h3 {
+    font-size: 1.03rem;
+  }
+
+  #cvAnalysisResult .cv-analysis-list {
+    padding-left: 19px;
+  }
+}
+
+/* =========================================
+   CV ANALÝZA – FINÁLNÍ HIERARCHIE NADPISŮ
+   Pouze vizuální úprava pracovních pozic
+========================================= */
+
+/* Kategorie pracovních pozic */
+#cvAnalysisResult .cv-ai-text h4.cv-position-group {
+  display: block !important;
+  margin: 30px 0 16px !important;
+  padding: 0 0 10px !important;
+
+  color: #67e8f9 !important;
+  font-size: 1.13rem !important;
+  font-weight: 850 !important;
+  line-height: 1.5 !important;
+
+  border: 0 !important;
+  border-bottom: 2px solid rgba(34, 211, 238, 0.35) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.18) !important;
+  box-shadow: none !important;
+}
+
+/* Konkrétní názvy pracovních pozic */
+#cvAnalysisResult .cv-ai-text h4.cv-job-title {
+  display: block !important;
+  margin: 0 0 12px !important;
+  padding: 0 0 10px !important;
+
+  color: #ffffff !important;
+  font-size: 1.12rem !important;
+  font-weight: 900 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0.15px !important;
+
+  border: 0 !important;
+  border-bottom: 1px solid rgba(34, 211, 238, 0.3) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.25) !important;
+  box-shadow: none !important;
 }

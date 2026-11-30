@@ -1,3 +1,4 @@
+
 import os
 import time
 
@@ -12,49 +13,147 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if not GEMINI_API_KEY:
     raise RuntimeError("GEMINI_API_KEY nebyl nalezen v souboru .env")
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = genai.Client(
+    api_key=GEMINI_API_KEY,
+    http_options=types.HttpOptions(
+        timeout=45_000,
+        retry_options=types.HttpRetryOptions(attempts=1),
+    ),
+)
 
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
 
 
-def ask_ai(prompt: str) -> str:
-    max_retries = 3
+def ask_ai(
+    prompt: str,
+    response_json_schema: dict | None = None,
+    max_output_tokens: int = 16384,
+    thinking_level: types.ThinkingLevel = types.ThinkingLevel.MEDIUM,
+) -> str:
+    max_retries = 1
     last_error: Exception | None = None
 
-    for attempt in range(max_retries):
-        try:
-            start_time = time.perf_counter()
+    retryable_errors = (
+        "408",
+        "429",
+        "500",
+        "502",
+        "503",
+        "504",
+        "UNAVAILABLE",
+        "RESOURCE_EXHAUSTED",
+        "DEADLINE_EXCEEDED",
+        "TIMEOUT",
+        "TIMED OUT",
+    )
+    model_unavailable_errors = ("404", "NOT_FOUND", "NOT FOUND")
 
-            response = client.models.generate_content(
-                model=GEMINI_MODEL,
-                contents=prompt,
-                config=types.GenerateContentConfig(
-                    automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True)
-                ),
-            )
+    for model in GEMINI_MODELS:
+        for attempt in range(max_retries):
+            try:
+                start_time = time.perf_counter()
 
-            elapsed_time = time.perf_counter() - start_time
-            print(f"⏱️ GEMINI POKUS {attempt + 1}: {elapsed_time:.2f} s")
+                config_options = {
+                    "automatic_function_calling":
+                        types.AutomaticFunctionCallingConfig(disable=True),
+                    "response_mime_type": "application/json",
+                    "max_output_tokens": max_output_tokens,
+                    "thinking_config": types.ThinkingConfig(
+                        thinking_level=thinking_level
+                    ),
+                }
 
-            if response.text is None:
-                raise RuntimeError("Gemini nevrátil textovou odpověď.")
+                if response_json_schema is not None:
+                    config_options["response_json_schema"] = response_json_schema
 
-            return response.text
-        except Exception as error:
-            last_error = error
-
-            if "503" in str(error) and attempt < max_retries - 1:
-                print(
-                    f"⚠️ Google API je dočasně přetížené (503). "
-                    f"Zkouším znovu za 2 s ({attempt + 1}/{max_retries})..."
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(**config_options),
                 )
-                time.sleep(2)
-                continue
 
-            print("❌ CHYBA GEMINI API:", error)
-            raise RuntimeError(f"Gemini API selhalo: {error}") from error
+                elapsed_time = time.perf_counter() - start_time
 
-    if last_error is not None:
-        raise RuntimeError(f"Gemini API selhalo po opakovaných pokusech: {last_error}")
+                print(f"GEMINI MODEL: {model}")
+                print(f"GEMINI DOBA ODPOVĚDI: {elapsed_time:.2f} s")
 
-    raise RuntimeError("Gemini API selhalo po opakovaných pokusech.")
+                if not response.candidates:
+                    raise RuntimeError("Gemini nevrátil žádný výsledek.")
+
+                candidate = response.candidates[0]
+                finish_reason = candidate.finish_reason
+
+                print("GEMINI FINISH REASON:", finish_reason)
+
+                usage = response.usage_metadata
+
+                if usage:
+                    print(
+                        "GEMINI TOKENY:",
+                        {
+                            "vstup": usage.prompt_token_count,
+                            "výstup": usage.candidates_token_count,
+                            "uvažování": usage.thoughts_token_count,
+                            "celkem": usage.total_token_count,
+                        },
+                    )
+
+                if finish_reason and "MAX_TOKENS" in str(finish_reason):
+                    raise RuntimeError(
+                        "Gemini nedokončilo odpověď. "
+                        "Byl překročen limit výstupních tokenů."
+                    )
+
+                if response.text is None or not response.text.strip():
+                    raise RuntimeError(
+                        "Gemini nevrátilo žádnou textovou odpověď."
+                    )
+
+                return response.text
+
+            except Exception as error:
+                last_error = error
+                error_message = str(error).upper()
+
+                if (
+                    model != GEMINI_MODELS[-1]
+                    and any(
+                        marker in error_message
+                        for marker in model_unavailable_errors
+                    )
+                ):
+                    print(
+                        f"Model {model} není dostupný. "
+                        "Zkouším záložní model."
+                    )
+                    break
+
+                should_retry = any(
+                    marker in error_message
+                    for marker in retryable_errors
+                )
+
+                if should_retry:
+                    if attempt < max_retries - 1:
+                        print(
+                            f"Dočasná chyba Gemini ({model}): {error}. "
+                            "Opakuji požadavek za 1 sekundu."
+                        )
+                        time.sleep(1)
+                        continue
+
+                    print(
+                        f"Model {model} není dostupný. "
+                        "Zkouším záložní model."
+                    )
+                    break
+
+                print("CHYBA GEMINI API:", error)
+
+                raise RuntimeError(
+                    f"Gemini API selhalo: {error}"
+                ) from error
+
+    raise RuntimeError(
+        f"Gemini API selhalo po opakovaných pokusech: {last_error}"
+    )

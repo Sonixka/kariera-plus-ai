@@ -33,9 +33,18 @@
 
         <div class="menu-divider"></div>
 
-        <a href="#" onclick="return false;">👤 Přihlásit</a>
+        <a href="login.html" id="loginMenuLink">👤 Přihlásit</a>
 
-        <a href="#" onclick="return false;">📝 Registrovat se</a>
+        <a href="register.html" id="registerMenuLink">📝 Registrovat se</a>
+
+        <a
+          href="change-password.html"
+          id="changePasswordMenuLink"
+          style="display: none;"
+          >🔐 Změna hesla</a
+        >
+
+        <a href="#" id="logoutMenuLink" style="display: none;">🚪 Odhlásit</a>
       </div>
     </div>
 
@@ -171,5 +180,6 @@
         }
       });
     </script>
+    <script src="auth.js"></script>
   </body>
 </html>

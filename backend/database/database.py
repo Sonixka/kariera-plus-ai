@@ -1,6 +1,8 @@
 import sqlite3
+from pathlib import Path
 
-DATABASE_NAME = "jobs.db"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATABASE_NAME = PROJECT_ROOT / "jobs.db"
 
 
 def get_connection():
@@ -109,6 +111,37 @@ def init_db():
             created_at TEXT
         )
     """)
+    
+        # Přidání strukturovaného profesního profilu k životopisu
+    columns = [
+        row[1]
+        for row in cursor.execute(
+            "PRAGMA table_info(cv_profiles)"
+        ).fetchall()
+    ]
+
+    if "profile_json" not in columns:
+        cursor.execute("""
+            ALTER TABLE cv_profiles
+            ADD COLUMN profile_json TEXT
+        """)
+
+    columns = [
+        row[1]
+        for row in cursor.execute(
+            "PRAGMA table_info(cv_profiles)"
+        ).fetchall()
+    ]
+    for column_name, column_type in (
+        ("original_filename", "TEXT"),
+        ("original_file", "BLOB"),
+        ("original_mime_type", "TEXT"),
+    ):
+        if column_name not in columns:
+            cursor.execute(
+                f"ALTER TABLE cv_profiles ADD COLUMN "
+                f"{column_name} {column_type}"
+            )
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS interview_results (

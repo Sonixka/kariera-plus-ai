@@ -1,10 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from datetime import datetime
 
-from backend.models.user import UserCreate, UserLogin
+from backend.models.user import PasswordChange, UserCreate, UserLogin
 from backend.database.database import get_connection
 from backend.services.auth_service import hash_password
 from backend.services.auth_service import verify_password
+from backend.utils.auth import get_current_user
 from backend.utils.security import create_access_token
 
 
@@ -16,13 +17,21 @@ router = APIRouter(
 
 @router.post("/register")
 def register_user(user: UserCreate):
+    name = user.name.strip()
+    email = str(user.email).strip().lower()
+
+    if not name:
+        raise HTTPException(status_code=422, detail="Jméno nesmí být prázdné.")
+    if len(user.password) < 6:
+        raise HTTPException(status_code=422, detail="Heslo musí mít alespoň 6 znaků.")
+
     conn = get_connection()
     cursor = conn.cursor()
 
     # Kontrola, zda už účet s tímto e-mailem existuje
     cursor.execute(
         "SELECT id FROM users WHERE email = ?",
-        (user.email,),
+        (email,),
     )
 
     existing_user = cursor.fetchone()
@@ -50,8 +59,8 @@ def register_user(user: UserCreate):
         VALUES (?, ?, ?, ?)
         """,
         (
-            user.name,
-            user.email,
+            name,
+            email,
             password_hash,
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         ),
@@ -62,13 +71,15 @@ def register_user(user: UserCreate):
 
     return {
         "message": "Registrace proběhla úspěšně.",
-        "name": user.name,
-        "email": user.email,
+        "name": name,
+        "email": email,
     }
 
 
 @router.post("/login")
 def login_user(user: UserLogin):
+    email = str(user.email).strip().lower()
+
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -78,7 +89,7 @@ def login_user(user: UserLogin):
         FROM users
         WHERE email = ?
         """,
-        (user.email,),
+        (email,),
     )
 
     existing_user = cursor.fetchone()
@@ -116,3 +127,52 @@ def login_user(user: UserLogin):
             "email": email,
         },
     }
+
+
+@router.post("/change-password")
+def change_password(
+    password_change: PasswordChange,
+    user_id: int = Depends(get_current_user),
+):
+    if len(password_change.new_password) < 6:
+        raise HTTPException(
+            status_code=422,
+            detail="Nové heslo musí mít alespoň 6 znaků.",
+        )
+
+    if password_change.current_password == password_change.new_password:
+        raise HTTPException(
+            status_code=400,
+            detail="Nové heslo se musí lišit od současného hesla.",
+        )
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT password_hash FROM users WHERE id = ?",
+            (user_id,),
+        )
+        user = cursor.fetchone()
+
+        if not user:
+            raise HTTPException(
+                status_code=401,
+                detail="Uživatelský účet nebyl nalezen.",
+            )
+
+        if not verify_password(password_change.current_password, user[0]):
+            raise HTTPException(
+                status_code=400,
+                detail="Současné heslo není správné.",
+            )
+
+        cursor.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (hash_password(password_change.new_password), user_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"message": "Heslo bylo úspěšně změněno."}

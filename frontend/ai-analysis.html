@@ -95,10 +95,7 @@
       </div>
     </div>
 
-    loadSavedCvAnalysis();
     <script>
-      console.log("🔥 CV SCRIPT JE OPRAVDU SPUŠTĚN 🔥");
-
       const cvFile = document.getElementById("cvFile");
       const cvFileName = document.getElementById("cvFileName");
       const uploadCvButton = document.getElementById("uploadCvButton");
@@ -115,9 +112,7 @@
         }
 
         try {
-          console.log("📂 NAČÍTÁM ULOŽENOU CV ANALÝZU...");
-
-          const response = await fetch(API_URL + "/cv/latest", {
+          const response = await fetch(API_URL + "/cv/history", {
             method: "GET",
             headers: {
               Authorization: `Bearer ${token}`,
@@ -125,7 +120,6 @@
           });
 
           if (response.status === 401) {
-            console.log("⚠️ Přihlášení vypršelo.");
             return;
           }
 
@@ -135,15 +129,9 @@
           }
 
           const data = await response.json();
-
-          if (!data.result || !data.result.ai_analysis) {
-            console.log("ℹ️ Uživatel zatím nemá uloženou CV analýzu.");
-            return;
-          }
-
-          const savedAnalysis = data.result;
-
-          console.log("✅ ULOŽENÁ CV ANALÝZA NAČTENA");
+          const history = Array.isArray(data.history) ? data.history : [];
+          if (!history.length) return;
+          const savedAnalysis = history[0];
 
           if (savedAnalysis.filename) {
             cvFileName.textContent =
@@ -159,6 +147,26 @@
         <div class="cv-ai-text">
           ${formattedAnalysis}
         </div>
+        ${
+          history.length > 1
+            ? `
+          <div class="cv-history">
+            <h3>Předchozí vyhodnocení životopisů</h3>
+            ${history
+              .map(
+                (item) => `
+              <div class="cv-history-item">
+                <div>
+                  <strong>${item.filename}</strong>
+                  <span>${item.created_at || ""}</span>
+                </div>
+                <a href="${API_URL}/cv/${item.id}/download?token=${encodeURIComponent(token)}" target="_blank" rel="noopener">Stáhnout CV</a>
+              </div>`,
+              )
+              .join("")}
+          </div>`
+            : ""
+        }
       </div>
     `;
         } catch (error) {
@@ -174,89 +182,161 @@
             .replace(/>/g, "&gt;");
 
         const formatInlineText = (text) =>
-          escapeHtml(text).replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+          escapeHtml(text)
+            .replace(/\*{1,3}(.*?)\*{1,3}/g, "$1")
+            .replace(/\*+/g, "");
 
-        const formatScore = (text) => {
-          const scoreMatch = text.match(
-            /(?:Orientační hodnocení|Hodnocení).*?(\d{1,3})(?:\s*\/\s*100)?\s*%?/i,
-          );
+        const scoreMatch = markdown.match(
+          /(?:Celkov[eé]\s+sk[oó]re|Orientační hodnocení)[^0-9]*(\d{1,3})(?:\s*(?:\/\s*100|%)|[\s,])/i,
+        );
+        let scoreHtml = "";
 
-          if (!scoreMatch) {
-            return null;
-          }
-
+        if (scoreMatch) {
           const score = Math.min(100, Math.max(0, Number(scoreMatch[1])));
+          const accent =
+            score >= 75 ? "#4ade80" : score >= 50 ? "#00eaff" : "#f59e0b";
 
-          return `
-          <div class="cv-score-box">
-            <div class="cv-score-circle">
-              <span>${score}</span>
-              <small>/ 100</small>
-            </div>
+          scoreHtml = `
+            <div class="cv-score-box" style="--score-accent:${accent}">
+              <div class="cv-score-circle">
+                <span>${score}</span>
+                <small>/ 100 bodů</small>
+              </div>
+              <div class="cv-score-info">
+                <strong>Celkové hodnocení životopisu</strong>
+                <span>0–49 bodů: zásadní úpravy<br>50–74 bodů: výrazné zlepšení<br>75–100 bodů: kvalitní životopis</span>
+              </div>
+            </div>`;
+        }
 
-            <div class="cv-score-info">
-              <strong>Celkové skóre životopisu</strong>
-              <span>Hodnocení připravenosti CV</span>
-            </div>
-          </div>
-        `;
+        const cleanMarkdown = markdown
+          .replace(/^\s*[-*]\s*Celkov[eé]\s+sk[oó]re\s*:?[^\n]*$/gim, "")
+          .replace(/^\s*Celkov[eé]\s+sk[oó]re\s*:?[^\n]*$/gim, "");
+
+        let sectionOpen = false;
+        let output = "";
+        let listOpen = false;
+        let jobsOpen = false;
+        let jobOpen = false;
+        const closeList = () => {
+          if (listOpen) {
+            output += "</ul>";
+            listOpen = false;
+          }
+        };
+        const closeJob = () => {
+          if (jobOpen) {
+            output += "</div>";
+            jobOpen = false;
+          }
         };
 
-        return markdown
-          .trim()
-          .split(/\n{2,}/)
-          .map((block) => {
-            const lines = block.split("\n").filter((line) => line.trim());
-            const trimmedLines = lines.map((line) => line.trim());
+        for (const rawLine of cleanMarkdown.split("\n")) {
+          const line = rawLine.trim();
+          if (!line) continue;
 
-            if (trimmedLines.every((line) => line.startsWith("* "))) {
-              return `<ul>${trimmedLines
-                .map((line) => `<li>${formatInlineText(line.slice(2))}</li>`)
-                .join("")}</ul>`;
+          const heading = line.match(/^(#{1,6})\s+(.+)$/);
+          if (heading) {
+            closeList();
+            closeJob();
+            if (sectionOpen) output += "</section>";
+
+            const level = heading[1].length;
+            const headingText = heading[2];
+            if (level <= 2) {
+              let headingClass = "ai-heading-overall";
+              if (/pracovn/i.test(headingText))
+                headingClass = "ai-heading-experience";
+              if (/dovednost/i.test(headingText))
+                headingClass = "ai-heading-skills";
+              if (/siln/i.test(headingText))
+                headingClass = "ai-heading-strengths";
+              if (/slab|chyb/i.test(headingText))
+                headingClass = "ai-heading-missing";
+              if (
+                /zlep|doporučen/i.test(headingText) &&
+                !/pracovn/i.test(headingText)
+              )
+                headingClass = "ai-heading-improve";
+              if (/pozic/i.test(headingText)) headingClass = "ai-heading-jobs";
+              if (/kariér/i.test(headingText))
+                headingClass = "ai-heading-recommendation";
+
+              output += `<section class="cv-analysis-section ${headingClass}"><h3>${formatInlineText(headingText)}</h3>`;
+              sectionOpen = true;
+              jobsOpen = /pozic/i.test(headingText);
+            } else {
+              if (jobsOpen) {
+                output += `<h4 class="cv-position-group">${formatInlineText(headingText)}</h4>`;
+              } else {
+                output += `<h4>${formatInlineText(headingText)}</h4>`;
+              }
+            }
+            continue;
+          }
+
+          if (/^[-*]\s+/.test(line)) {
+            const plainBullet = line
+              .replace(/^[-*]\s+/, "")
+              .replace(/\*+/g, "")
+              .trim();
+
+            if (jobsOpen) {
+              closeList();
+              const detailMatch = plainBullet.match(/^([^:]+):\s*(.*)$/);
+              const detailLabel = detailMatch ? detailMatch[1].trim() : "";
+
+              if (
+                /^(Proč|Využití dovedností|Chybějící požadavky|Požadavky|Co kandidát využije)$/i.test(
+                  detailLabel,
+                )
+              ) {
+                if (!jobOpen) {
+                  output += '<div class="cv-job-card">';
+                  jobOpen = true;
+                }
+                output += `<div class="cv-job-detail"><strong>${escapeHtml(detailLabel)}</strong><span>${escapeHtml(detailMatch[2])}</span></div>`;
+              } else {
+                closeJob();
+                const positionTitle = plainBullet.replace(/:$/, "").trim();
+                output += '<div class="cv-job-card">';
+                jobOpen = true;
+                output += `<h4 class="cv-job-title">${escapeHtml(positionTitle)}</h4>`;
+              }
+              continue;
             }
 
-            return trimmedLines
-              .map((line) => {
-                const heading = line.match(/^#{1,6}\s+(.+)$/);
+            if (!listOpen) {
+              output += '<ul class="cv-analysis-list">';
+              listOpen = true;
+            }
+            const content = formatInlineText(line.replace(/^[-*]\s+/, ""));
+            const colon = content.indexOf(":");
+            if (colon > 0 && colon < 72) {
+              output += `<li><strong>${content.slice(0, colon + 1)}</strong>${content.slice(colon + 1)}</li>`;
+            } else {
+              output += `<li>${content}</li>`;
+            }
+            continue;
+          }
 
-                if (heading) {
-                  const headingText = heading[1];
-                  let headingClass = "";
+          closeList();
 
-                  if (headingText.includes("Celkové hodnocení")) {
-                    headingClass = "ai-heading-overall";
-                  } else if (headingText.includes("Pracovní zkušenosti")) {
-                    headingClass = "ai-heading-experience";
-                  } else if (headingText.includes("Dovednosti")) {
-                    headingClass = "ai-heading-skills";
-                  } else if (headingText.includes("Silné stránky")) {
-                    headingClass = "ai-heading-strengths";
-                  } else if (headingText.includes("Co v životopisu chybí")) {
-                    headingClass = "ai-heading-missing";
-                  } else if (headingText.includes("Co doporučuješ zlepšit")) {
-                    headingClass = "ai-heading-improve";
-                  } else if (headingText.includes("Vhodné pracovní pozice")) {
-                    headingClass = "ai-heading-jobs";
-                  } else if (headingText.includes("Doporučení AI")) {
-                    headingClass = "ai-heading-recommendation";
-                  }
+          if (jobsOpen) {
+            // Ukončí předchozí pracovní pozici.
+            closeJob();
 
-                  return `<h4 class="${headingClass}">${formatInlineText(
-                    headingText,
-                  )}</h4>`;
-                }
+            // Nový samostatný nadpis pracovní pozice.
+            output += `<h4 class="cv-position-group">${formatInlineText(line)}</h4>`;
+          } else {
+            output += `<p>${formatInlineText(line)}</p>`;
+          }
+        }
 
-                const score = formatScore(line);
-
-                if (score) {
-                  return score;
-                }
-
-                return `<p>${formatInlineText(line)}</p>`;
-              })
-              .join("");
-          })
-          .join("");
+        closeList();
+        closeJob();
+        if (sectionOpen) output += "</section>";
+        return scoreHtml + output;
       }
 
       cvFile.addEventListener("change", () => {
@@ -277,16 +357,12 @@
       uploadCvButton.addEventListener("click", async (e) => {
         e.preventDefault();
 
-        console.log("🔥 KLIKNUTÍ NA ANALÝZU FUNGUJE 🔥");
-
         if (!selectedCvFile) {
           cvUploadStatus.textContent = "❌ Nejprve vyber životopis.";
           return;
         }
 
         const file = selectedCvFile;
-
-        console.log("📄 ODESÍLÁM SOUBOR:", file.name);
 
         const token = localStorage.getItem("access_token");
 
@@ -315,26 +391,39 @@
         </div>
       `;
 
-        console.log("🔥 KLIK NA ANALYZOVAT ŽIVOTOPIS");
-
         try {
-          console.log("🔥 FETCH SE PRÁVĚ SPOUŠTÍ");
+          const controller = new AbortController();
+          const timeoutId = window.setTimeout(() => controller.abort(), 120000);
 
-          const response = await fetch(API_URL + "/cv/analyze", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            body: formData,
-          });
+          let response;
+          try {
+            response = await fetch(API_URL + "/cv/analyze", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+              body: formData,
+              signal: controller.signal,
+            });
+          } finally {
+            window.clearTimeout(timeoutId);
+          }
 
-          console.log("🔥 FETCH SKONČIL");
-          console.log("🔥 ODPOVĚĎ Z BACKENDU PŘIŠLA");
-          console.log("🔥 STATUS:", response.status);
+          console.log("CV: Backend odpověděl.", response.status);
 
-          const data = await response.json();
+          let data;
 
-          console.log("🔥 DATA Z BACKENDU:", data);
+          try {
+            data = await response.json();
+            console.log("CV: JSON odpověď úspěšně načtena.");
+          } catch (error) {
+            console.error("CV: Nepodařilo se načíst JSON odpověď.", error);
+            throw new Error("Backend vrátil neplatnou odpověď.");
+          }
+
+          if (!data || typeof data !== "object") {
+            throw new Error("Backend vrátil prázdnou nebo neplatnou odpověď.");
+          }
 
           if (response.status === 401) {
             localStorage.removeItem("access_token");
@@ -346,30 +435,32 @@
             throw new Error(data.detail || "Analýza životopisu se nepodařila.");
           }
 
-          cvUploadStatus.textContent = "✅ Životopis byl úspěšně analyzován.";
+          console.log("CV: Začínám vykreslovat analýzu.");
 
+          cvUploadStatus.textContent = "✅ Životopis byl úspěšně analyzován.";
           cvFileName.textContent = "📄 Analyzovaný soubor: " + data.filename;
 
           const formattedAnalysis = formatAiAnalysis(data.ai_analysis);
 
           cvAnalysisResult.innerHTML = `
-          <div class="cv-ai-result">
-            <h3>🤖 Výsledek AI analýzy</h3>
+  <div class="cv-ai-result">
+    <h3>🤖 Výsledek AI analýzy</h3>
+    <div class="cv-ai-text">
+      ${formattedAnalysis}
+    </div>
+  </div>
+`;
 
-            <div class="cv-ai-text">
-              ${formattedAnalysis}
-            </div>
-          </div>
-        `;
-
-          console.log("🎉 ANALÝZA BYLA VYPSÁNA NA STRÁNKU");
+          console.log("CV: Analýza byla vykreslena.");
         } catch (error) {
           console.error("❌ Analýza CV selhala:", error);
 
           const errorMessage =
-            error instanceof TypeError
-              ? "Backend není spuštěný. Spusťte Uvicorn na portu 8000."
-              : error.message;
+            error.name === "AbortError"
+              ? "Analýza trvala příliš dlouho. Zkuste to prosím znovu."
+              : error instanceof TypeError
+                ? "Backend není spuštěný. Spusťte Uvicorn na portu 8000."
+                : error.message;
 
           cvUploadStatus.textContent = "❌ " + errorMessage;
 
