@@ -3,9 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Kariéra+ AI – Můj životopis</title>
+
+    <!-- PWA nastavení -->
+    <meta name="theme-color" content="#0b1020" />
+    <meta
+      name="description"
+      content="Spravuj a upravuj svůj životopis pomocí Kariéra+ AI."
+    />
+
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+    <!-- Styly aplikace -->
     <link rel="stylesheet" href="style.css" />
   </head>
+
   <body>
     <div class="container">
       <!-- HORNÍ MENU -->
@@ -107,7 +122,6 @@
         }
 
         try {
-
           const response = await fetch(API_URL + "/cv/history", {
             method: "GET",
             headers: {
@@ -132,7 +146,6 @@
 
           const savedAnalysis = data.history[0];
 
-
           if (savedAnalysis.filename) {
             cvFileName.textContent =
               "📄 Naposledy analyzovaný soubor: " + savedAnalysis.filename;
@@ -147,18 +160,26 @@
         <div class="cv-ai-text">
           ${formattedAnalysis}
         </div>
-        ${data.history.length > 1 ? `
+        ${
+          data.history.length > 1
+            ? `
           <div class="cv-history">
             <h3>Předchozí vyhodnocení životopisů</h3>
-            ${data.history.map((item) => `
+            ${data.history
+              .map(
+                (item) => `
               <div class="cv-history-item">
                 <div>
                   <strong>${item.filename}</strong>
                   <span>${item.created_at || ""}</span>
                 </div>
                 <a href="${API_URL}/cv/${item.id}/download?token=${encodeURIComponent(token)}" target="_blank" rel="noopener">Stáhnout CV</a>
-              </div>`).join("")}
-          </div>` : ""}
+              </div>`,
+              )
+              .join("")}
+          </div>`
+            : ""
+        }
       </div>
     `;
         } catch (error) {
@@ -347,7 +368,6 @@
 
         const file = selectedCvFile;
 
-
         const token = localStorage.getItem("access_token");
 
         if (!token || token === "null" || token === "undefined") {
@@ -375,9 +395,7 @@
         </div>
       `;
 
-
         try {
-
           const controller = new AbortController();
           const timeoutId = window.setTimeout(() => controller.abort(), 120000);
 
@@ -395,9 +413,7 @@
             window.clearTimeout(timeoutId);
           }
 
-
           const data = await response.json();
-
 
           if (response.status === 401) {
             localStorage.removeItem("access_token");
@@ -424,7 +440,6 @@
             </div>
           </div>
         `;
-
         } catch (error) {
           console.error("❌ Analýza CV selhala:", error);
 
@@ -471,5 +486,6 @@
         });
       }
     </script>
+    <script src="pwa.js"></script>
   </body>
 </html>

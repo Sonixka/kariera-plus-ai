@@ -3,8 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Kariéra+ AI – AI analýza CV</title>
+
+    <!-- PWA nastavení -->
+    <meta name="theme-color" content="#0b1020" />
+    <meta
+      name="description"
+      content="Analyzuj svůj životopis pomocí umělé inteligence."
+    />
+
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+    <!-- Styly aplikace -->
     <link rel="stylesheet" href="style.css" />
+
+    <!-- Autentizace -->
     <script src="auth.js"></script>
   </head>
 
@@ -498,5 +514,6 @@
         });
       }
     </script>
+    <script src="pwa.js"></script>
   </body>
 </html>

@@ -2,8 +2,22 @@
 <html lang="cs">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>Kariéra+ AI</title>
 
+    <!-- PWA nastavení -->
+    <meta name="theme-color" content="#0b1020" />
+    <meta
+      name="description"
+      content="Tvůj osobní AI kariérní asistent pro chytřejší hledání práce."
+    />
+
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+    <!-- Styly aplikace -->
     <link rel="stylesheet" href="style.css" />
   </head>
 
@@ -24,21 +38,17 @@
       </div>
     </div>
 
-        <div id="aiModal" class="modal">
+    <div id="aiModal" class="modal">
       <div class="modal-content ai-modal-content">
-
         <h2>🤖 AI analýza nabídky</h2>
 
         <div id="aiAnalysisContent">
-          <div class="ai-loading">
-            🤖 AI analyzuje pracovní nabídku...
-          </div>
+          <div class="ai-loading">🤖 AI analyzuje pracovní nabídku...</div>
         </div>
 
         <div class="modal-buttons">
           <button id="closeAiModal">Zavřít</button>
         </div>
-
       </div>
     </div>
 
@@ -69,7 +79,6 @@
     </div>
 
     <div class="container">
-
       <!-- HORNÍ MENU -->
       <div class="top-menu">
         <button id="menuButton" class="menu-button">☰</button>
@@ -82,17 +91,17 @@
           <a href="interview.html">🎤 AI pohovor</a>
           <a href="index.html?favorites=true">⭐ Oblíbené nabídky</a>
 
-                    <div class="menu-divider"></div>
+          <div class="menu-divider"></div>
 
           <a href="login.html" id="loginMenuLink">👤 Přihlásit</a>
           <a href="register.html" id="registerMenuLink">📝 Registrovat se</a>
           <a
             href="change-password.html"
             id="changePasswordMenuLink"
-            style="display: none;"
+            style="display: none"
             >🔐 Změna hesla</a
           >
-          <a href="#" id="logoutMenuLink" style="display: none;">🚪 Odhlásit</a>
+          <a href="#" id="logoutMenuLink" style="display: none">🚪 Odhlásit</a>
         </div>
       </div>
 
@@ -245,5 +254,6 @@
 
     <script src="script.js"></script>
     <script src="auth.js"></script>
+    <script src="pwa.js"></script>
   </body>
 </html>

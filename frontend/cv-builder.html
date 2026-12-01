@@ -6,7 +6,21 @@
 
     <title>Kariéra+ AI – Tvorba životopisu</title>
 
+    <!-- PWA nastavení -->
+    <meta name="theme-color" content="#0b1020" />
+    <meta
+      name="description"
+      content="Vytvoř si profesionální životopis pomocí Kariéra+ AI."
+    />
+
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+    <!-- Styly aplikace -->
     <link rel="stylesheet" href="style.css" />
+
+    <!-- Autentizace -->
     <script src="auth.js"></script>
   </head>
 
@@ -826,5 +840,6 @@
 
       cvPreview.dataset.template = "modern";
     </script>
+    <script src="pwa.js"></script>
   </body>
 </html>
