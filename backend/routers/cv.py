@@ -3,7 +3,6 @@ import json
 import os
 import asyncio
 import time
-import sqlite3
 import re
 from pathlib import Path
 from tempfile import mkstemp
@@ -739,7 +738,7 @@ TEXT ŽIVOTOPISU:
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             profile_json,
             filename,
-            sqlite3.Binary(original_file),
+            original_file,
             "application/pdf"
             if extension == ".pdf"
             else "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
