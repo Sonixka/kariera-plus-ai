@@ -1,6 +1,9 @@
 import os
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from backend.routers.jobs import router
 from backend.routers import ai
 from backend.routers import cv
@@ -12,11 +15,16 @@ __all__ = ["app"]
 
 app = FastAPI()
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
 FRONTEND_URL = os.getenv("FRONTEND_URL", "")
 
 allowed_origins = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
 ]
 
 if FRONTEND_URL:
@@ -40,6 +48,12 @@ app.include_router(cv.router)
 app.include_router(auth.router)
 app.include_router(interview.router)
 
-@app.get("/")
-def home():
-    return {"message": "Vitej v projektu Kariera+ AI Job Assistant"}
+@app.get("/sw.js", include_in_schema=False)
+async def service_worker():
+    return FileResponse(FRONTEND_DIR / "sw.js", media_type="application/javascript")
+
+@app.get("/", include_in_schema=False)
+async def serve_index():
+    return FileResponse(FRONTEND_DIR / "index.html")
+
+app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

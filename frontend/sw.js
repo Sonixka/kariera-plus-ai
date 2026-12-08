@@ -3,6 +3,7 @@ const CACHE_NAME = "kariera-plus-ai-v3";
 const APP_FILES = [
   "./",
   "./index.html",
+  "./home.html",
   "./cv.html",
   "./cv-builder.html",
   "./ai-analysis.html",
@@ -13,6 +14,7 @@ const APP_FILES = [
   "./style.css",
   "./script.js",
   "./auth.js",
+  "./pwa.js",
   "./manifest.json",
   "./icons/icon.svg",
   "./icons/icon-192.png",

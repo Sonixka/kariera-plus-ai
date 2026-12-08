@@ -416,10 +416,28 @@ async def generate_cv_analysis_parts(
         ("2", prompts[1], CV_TEXT_PART_SCHEMA, 4096),
         ("3", prompts[2], CV_TEXT_PART_SCHEMA, 8192),
     )
+
+    # Maximálně 2 paralelní dotazy na AI najednou, aby se API zbytečně nepřetěžovalo.
+    semaphore = asyncio.Semaphore(2)
+
+    async def run_part_with_limit(
+        part_name: str,
+        prompt: str,
+        response_schema: dict,
+        max_output_tokens: int,
+    ) -> str:
+        async with semaphore:
+            return await asyncio.to_thread(
+                run_cv_analysis_part,
+                part_name,
+                prompt,
+                response_schema,
+                max_output_tokens,
+            )
+
     raw_responses = await asyncio.gather(
         *(
-            asyncio.to_thread(
-                run_cv_analysis_part,
+            run_part_with_limit(
                 part_name,
                 prompt,
                 response_schema,

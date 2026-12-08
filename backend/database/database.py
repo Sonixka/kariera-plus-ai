@@ -40,20 +40,22 @@ class PostgresConnection:
 
 
 def get_connection():
-    if DATABASE_URL:
+    db_url = os.getenv("DATABASE_URL")
+    if db_url:
         psycopg = importlib.import_module("psycopg")
 
-        connection = psycopg.connect(DATABASE_URL)
+        connection = psycopg.connect(db_url)
         return PostgresConnection(connection)
 
     return sqlite3.connect(DATABASE_NAME)
 
 
 def init_db():
+    db_url = os.getenv("DATABASE_URL")
     conn = get_connection()
     cursor = conn.cursor()
 
-    if DATABASE_URL:
+    if db_url:
         # PostgreSQL – produkční databáze v Neonu
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS jobs (

@@ -22,6 +22,120 @@
 
     <!-- Autentizace -->
     <script src="auth.js"></script>
+
+    <style>
+      /* Plná šířka a čitelný vzhled celé AI analýzy */
+      .container,
+      .cv-page,
+      .cv-upload-card,
+      .cv-analysis-card,
+      #cvAnalysisResult,
+      .cv-ai-result,
+      .cv-ai-text,
+      .cv-analysis-section,
+      .cv-job-card {
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      .cv-ai-result,
+      .cv-ai-text,
+      .cv-analysis-section,
+      .cv-analysis-section p,
+      .cv-analysis-section li,
+      .cv-analysis-list li {
+        color: #f4f1ff !important;
+        line-height: 1.6 !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        hyphens: none !important;
+      }
+
+      .cv-analysis-list {
+        padding-left: 20px !important;
+        margin: 10px 0 16px !important;
+      }
+
+      .cv-analysis-list li {
+        margin-bottom: 8px !important;
+      }
+
+      .cv-job-card {
+        padding: 14px !important;
+        margin-bottom: 14px !important;
+        border-radius: 12px !important;
+      }
+
+      .cv-job-detail {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 4px !important;
+        padding: 10px 0 !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+      }
+
+      .cv-job-detail:last-child {
+        border-bottom: none !important;
+      }
+
+      .cv-job-detail strong {
+        width: 100% !important;
+        color: #ffffff !important;
+        font-size: 0.92rem !important;
+        font-weight: 700 !important;
+      }
+
+      .cv-job-detail span {
+        width: 100% !important;
+        color: #f4f1ff !important;
+        font-size: 0.98rem !important;
+        line-height: 1.55 !important;
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+        hyphens: none !important;
+      }
+
+      @media (max-width: 768px) {
+        html,
+        body {
+          overflow-x: hidden !important;
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        .container {
+          padding-left: 10px !important;
+          padding-right: 10px !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+        }
+
+        .cv-page,
+        .card,
+        .cv-upload-card,
+        .cv-analysis-card {
+          padding-left: 12px !important;
+          padding-right: 12px !important;
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+        }
+
+        .cv-job-card {
+          padding: 12px !important;
+        }
+
+        .cv-job-detail strong {
+          font-size: 0.9rem !important;
+        }
+
+        .cv-job-detail span {
+          font-size: 0.95rem !important;
+        }
+      }
+    </style>
   </head>
 
   <body>
@@ -117,7 +231,11 @@
       const uploadCvButton = document.getElementById("uploadCvButton");
       const cvUploadStatus = document.getElementById("cvUploadStatus");
       const cvAnalysisResult = document.getElementById("cvAnalysisResult");
-      const API_URL = "http://127.0.0.1:8000";
+      const API_URL =
+        window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "localhost"
+          ? "http://127.0.0.1:8000"
+          : window.location.origin;
       let selectedCvFile = null;
 
       async function loadSavedCvAnalysis() {

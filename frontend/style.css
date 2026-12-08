@@ -1365,6 +1365,57 @@ select option {
   margin-top: 10px;
 }
 
+/* Úprava detailů pracovní pozice na mobilu */
+.cv-job-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cv-job-detail:last-child {
+  border-bottom: none;
+}
+
+.cv-job-detail strong {
+  flex: 0 0 155px;
+}
+
+.cv-job-detail span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .cv-job-card {
+    padding: 12px;
+  }
+
+  .cv-job-detail {
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 0;
+  }
+
+  .cv-job-detail strong {
+    flex: none;
+    width: 100%;
+    font-size: 0.9rem;
+  }
+
+  .cv-job-detail span {
+    width: 100%;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+}
+
 /* =====================================
    CV SKÓRE – HLAVNÍ VÝSLEDEK
 ===================================== */

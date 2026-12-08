@@ -1,5 +1,8 @@
-
-const API_URL = "http://127.0.0.1:8000";
+const API_URL =
+  window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "localhost"
+    ? "http://127.0.0.1:8000"
+    : window.location.origin;
 
 let allJobs = [];
 
@@ -630,7 +633,6 @@ async function searchWithAI() {
     }
 
     const data = await response.json();
-
 
     if (data.jobs.length === 0) {
       results.innerHTML = `

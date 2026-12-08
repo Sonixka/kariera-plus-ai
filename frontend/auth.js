@@ -1,4 +1,8 @@
-const AUTH_API_URL = "http://127.0.0.1:8000";
+const AUTH_API_URL =
+  window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "localhost"
+    ? "http://127.0.0.1:8000"
+    : window.location.origin;
 
 /* =====================================
    REGISTRACE
@@ -175,12 +179,9 @@ if (changePasswordForm) {
   changePasswordForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const currentPassword =
-      document.getElementById("currentPassword").value;
+    const currentPassword = document.getElementById("currentPassword").value;
     const newPassword = document.getElementById("newPassword").value;
-    const confirmPassword = document.getElementById(
-      "confirmNewPassword",
-    ).value;
+    const confirmPassword = document.getElementById("confirmNewPassword").value;
     const message = document.getElementById("changePasswordMessage");
     const token = localStorage.getItem("access_token");
 

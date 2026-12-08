@@ -1,4 +1,3 @@
-
 import os
 import time
 
@@ -16,21 +15,21 @@ if not GEMINI_API_KEY:
 client = genai.Client(
     api_key=GEMINI_API_KEY,
     http_options=types.HttpOptions(
-        timeout=45_000,
+        timeout=90_000,
         retry_options=types.HttpRetryOptions(attempts=1),
     ),
 )
 
-GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
+GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 
 
 def ask_ai(
     prompt: str,
     response_json_schema: dict | None = None,
-    max_output_tokens: int = 16384,
-    thinking_level: types.ThinkingLevel = types.ThinkingLevel.MEDIUM,
+    max_output_tokens: int = 3072,
+    thinking_level: types.ThinkingLevel = types.ThinkingLevel.MINIMAL,
 ) -> str:
-    max_retries = 1
+    max_retries = 4
     last_error: Exception | None = None
 
     retryable_errors = (
@@ -135,11 +134,12 @@ def ask_ai(
 
                 if should_retry:
                     if attempt < max_retries - 1:
+                        wait_seconds = 1.5 * (attempt + 1)
                         print(
                             f"Dočasná chyba Gemini ({model}): {error}. "
-                            "Opakuji požadavek za 1 sekundu."
+                            f"Opakuji požadavek za {wait_seconds} sekundy."
                         )
-                        time.sleep(1)
+                        time.sleep(wait_seconds)
                         continue
 
                     print(
