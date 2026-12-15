@@ -1,7 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException
-from datetime import datetime
+from datetime import datetime, timedelta
+import secrets
 
-from backend.models.user import PasswordChange, UserCreate, UserLogin
+from backend.models.user import (
+    ForgotPasswordRequest,
+    PasswordChange,
+    ResetPasswordRequest,
+    UserCreate,
+    UserLogin,
+)
 from backend.database.database import get_connection
 from backend.services.auth_service import hash_password
 from backend.services.auth_service import verify_password
@@ -176,3 +183,115 @@ def change_password(
         conn.close()
 
     return {"message": "Heslo bylo úspěšně změněno."}
+
+
+@router.post("/forgot-password")
+def forgot_password(request: ForgotPasswordRequest):
+    email = str(request.email).strip().lower()
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id FROM users WHERE email = ?",
+            (email,),
+        )
+        user = cursor.fetchone()
+
+        if not user:
+            return {
+                "message": "Pokud účet s tímto e-mailem existuje, byl vygenerován kód pro obnovení hesla."
+            }
+
+        user_id = user[0]
+        reset_token = secrets.token_urlsafe(24)
+        expires_at = (datetime.now() + timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S")
+
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                token TEXT NOT NULL UNIQUE,
+                expires_at TEXT NOT NULL,
+                used INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+
+        cursor.execute(
+            """
+            INSERT INTO password_reset_tokens (user_id, token, expires_at, used)
+            VALUES (?, ?, ?, 0)
+            """,
+            (user_id, reset_token, expires_at),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {
+        "message": "Kód pro obnovení hesla byl vygenerován (platí 15 minut).",
+        "reset_token": reset_token,
+    }
+
+
+@router.post("/reset-password")
+def reset_password(request: ResetPasswordRequest):
+    token = request.token.strip()
+
+    if not token:
+        raise HTTPException(status_code=422, detail="Resetovací kód nesmí být prázdný.")
+    if len(request.new_password) < 6:
+        raise HTTPException(status_code=422, detail="Nové heslo musí mít alespoň 6 znaků.")
+
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                token TEXT NOT NULL UNIQUE,
+                expires_at TEXT NOT NULL,
+                used INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+
+        cursor.execute(
+            """
+            SELECT id, user_id, expires_at, used
+            FROM password_reset_tokens
+            WHERE token = ?
+            """,
+            (token,),
+        )
+        row = cursor.fetchone()
+
+        if not row:
+            raise HTTPException(status_code=400, detail="Neplatný kód pro obnovení hesla.")
+
+        token_id, user_id, expires_at_str, used = row
+
+        if used:
+            raise HTTPException(status_code=400, detail="Tento kód už byl použit.")
+
+        expires_at = datetime.strptime(expires_at_str, "%Y-%m-%d %H:%M:%S")
+        if datetime.now() > expires_at:
+            raise HTTPException(status_code=400, detail="Platnost kódu vypršela.")
+
+        cursor.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (hash_password(request.new_password), user_id),
+        )
+        cursor.execute(
+            "UPDATE password_reset_tokens SET used = 1 WHERE id = ?",
+            (token_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"message": "Heslo bylo úspěšně obnoveno. Nyní se můžeš přihlásit."}

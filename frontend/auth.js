@@ -2,7 +2,7 @@ const AUTH_API_URL =
   window.location.hostname === "127.0.0.1" ||
   window.location.hostname === "localhost"
     ? "http://127.0.0.1:8000"
-    : window.location.origin;
+    : "https://kariera-plus-ai-api.onrender.com";
 
 /* =====================================
    REGISTRACE
@@ -240,6 +240,168 @@ if (changePasswordForm) {
       message.textContent = "✅ Heslo bylo úspěšně změněno.";
     } catch (error) {
       console.error("Změna hesla selhala:", error);
+      message.textContent = "❌ " + error.message;
+    }
+  });
+}
+
+/* =====================================
+   ZAPOMENUTÉ HESLO / OBNOVENÍ HESLA
+===================================== */
+
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+const resetPasswordForm = document.getElementById("resetPasswordForm");
+
+if (forgotPasswordBtn && forgotPasswordForm) {
+  forgotPasswordBtn.addEventListener("click", () => {
+    const isHidden =
+      forgotPasswordForm.style.display === "none" ||
+      !forgotPasswordForm.style.display;
+
+    forgotPasswordForm.style.display = isHidden ? "block" : "none";
+
+    if (!isHidden && resetPasswordForm) {
+      resetPasswordForm.style.display = "none";
+    }
+  });
+}
+
+if (forgotPasswordForm) {
+  forgotPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const emailInput = document.getElementById("forgotEmail");
+    const loginEmailInput = document.getElementById("loginEmail");
+    const message = document.getElementById("loginMessage");
+    const tokenInput = document.getElementById("resetToken");
+
+    const email = (emailInput?.value || loginEmailInput?.value || "")
+      .trim()
+      .toLowerCase();
+
+    message.textContent = "";
+
+    if (!email) {
+      message.textContent = "⚠️ Zadej e-mail účtu pro obnovení hesla.";
+      return;
+    }
+
+    message.textContent = "🤖 Generuji kód pro obnovení hesla...";
+
+    try {
+      const response = await fetch(AUTH_API_URL + "/auth/forgot-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email,
+        }),
+      });
+
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok) {
+        let errorMessage = "Nepodařilo se vygenerovat kód.";
+        if (typeof data.detail === "string") {
+          errorMessage = data.detail;
+        } else if (Array.isArray(data.detail)) {
+          errorMessage = data.detail.map((err) => err.msg).join(", ");
+        }
+        throw new Error(errorMessage);
+      }
+
+      if (data.reset_token) {
+        if (tokenInput) {
+          tokenInput.value = data.reset_token;
+        }
+        if (resetPasswordForm) {
+          resetPasswordForm.style.display = "block";
+        }
+      } else if (resetPasswordForm) {
+        resetPasswordForm.style.display = "none";
+      }
+
+      message.textContent =
+        "✅ " +
+        (data.message || "Kód byl vygenerován. Zadej ho a nastav nové heslo.");
+    } catch (error) {
+      console.error("Obnovení hesla selhalo:", error);
+      message.textContent = "❌ " + error.message;
+    }
+  });
+}
+
+if (resetPasswordForm) {
+  resetPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const token = document.getElementById("resetToken").value.trim();
+    const newPassword = document.getElementById("newResetPassword").value;
+    const message = document.getElementById("loginMessage");
+
+    if (!message) {
+      return;
+    }
+
+    message.textContent = "";
+
+    if (!token) {
+      message.textContent = "⚠️ Vyplň resetovací kód.";
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      message.textContent = "⚠️ Nové heslo musí mít alespoň 6 znaků.";
+      return;
+    }
+
+    message.textContent = "🤖 Ukládám nové heslo...";
+
+    try {
+      const response = await fetch(AUTH_API_URL + "/auth/reset-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          token: token,
+          new_password: newPassword,
+        }),
+      });
+
+      let data = {};
+      try {
+        data = await response.json();
+      } catch {
+        data = {};
+      }
+
+      if (!response.ok) {
+        let errorMessage = "Heslo se nepodařilo obnovit.";
+        if (typeof data.detail === "string") {
+          errorMessage = data.detail;
+        } else if (Array.isArray(data.detail)) {
+          errorMessage = data.detail.map((err) => err.msg).join(", ");
+        }
+        throw new Error(errorMessage);
+      }
+
+      resetPasswordForm.reset();
+      forgotPasswordForm.reset();
+      resetPasswordForm.style.display = "none";
+      forgotPasswordForm.style.display = "none";
+
+      message.textContent =
+        "✅ " + (data.message || "Heslo bylo úspěšně obnoveno.");
+    } catch (error) {
+      console.error("Nastavení nového hesla selhalo:", error);
       message.textContent = "❌ " + error.message;
     }
   });

@@ -25,6 +25,7 @@ allowed_origins = [
     "http://localhost:5500",
     "http://127.0.0.1:8000",
     "http://localhost:8000",
+    "https://kariera-plus-ai.onrender.com",
 ]
 
 if FRONTEND_URL:

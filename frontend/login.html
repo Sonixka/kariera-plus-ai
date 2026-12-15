@@ -55,6 +55,68 @@
           <button type="submit" class="auth-button">👤 Přihlásit se</button>
         </form>
 
+        <div
+          class="auth-forgot-wrap"
+          style="margin-top: 10px; text-align: right"
+        >
+          <button type="button" id="forgotPasswordBtn" class="auth-link-button">
+            🔑 Zapomenuté heslo
+          </button>
+        </div>
+
+        <form
+          id="forgotPasswordForm"
+          class="auth-form"
+          style="display: none; margin-top: 14px"
+        >
+          <div class="auth-field">
+            <label for="forgotEmail">📧 E-mail účtu</label>
+            <input
+              type="email"
+              id="forgotEmail"
+              placeholder="tvuj@email.cz"
+              autocomplete="email"
+            />
+          </div>
+
+          <button type="submit" class="auth-button" id="sendResetCodeBtn">
+            📨 Odeslat kód pro obnovení
+          </button>
+        </form>
+
+        <form
+          id="resetPasswordForm"
+          class="auth-form"
+          style="display: none; margin-top: 14px"
+        >
+          <div class="auth-field">
+            <label for="resetToken">🎟️ Resetovací kód</label>
+            <input
+              type="text"
+              id="resetToken"
+              placeholder="Vlož kód pro obnovení"
+            />
+          </div>
+
+          <div class="auth-field">
+            <label for="newResetPassword">🔒 Nové heslo</label>
+            <input
+              type="password"
+              id="newResetPassword"
+              placeholder="Zadej nové heslo"
+              autocomplete="new-password"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="auth-button"
+            id="confirmResetPasswordBtn"
+          >
+            💾 Nastavit nové heslo
+          </button>
+        </form>
+
         <div id="loginMessage" class="auth-message"></div>
 
         <div class="auth-divider">

@@ -1,4 +1,4 @@
-const CACHE_NAME = "kariera-plus-ai-v3";
+const CACHE_NAME = "kariera-plus-ai-v4";
 
 const APP_FILES = [
   "./",
