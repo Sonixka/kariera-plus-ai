@@ -80,8 +80,16 @@
 
     <div class="container">
       <!-- HORNÍ MENU -->
+
       <div class="top-menu">
-        <button id="menuButton" class="menu-button">☰</button>
+        <!-- HAMBURGER MENU -->
+        <button
+          id="menuButton"
+          class="menu-button"
+          aria-label="Otevřít navigaci"
+        >
+          ☰
+        </button>
 
         <div id="menuDropdown" class="menu-dropdown">
           <a href="index.html">🏠 Domů</a>
@@ -102,6 +110,27 @@
             >🔐 Změna hesla</a
           >
           <a href="#" id="logoutMenuLink" style="display: none">🚪 Odhlásit</a>
+        </div>
+
+        <!-- PROFILOVÁ IKONA -->
+        <button
+          id="profileButton"
+          class="profile-button"
+          aria-label="Uživatelský profil"
+        >
+          <span id="profileInitial">U</span>
+        </button>
+
+        <!-- PROFILOVÉ MENU -->
+        <div id="profileDropdown" class="profile-dropdown">
+          <div class="profile-dropdown-header">
+            <strong id="profileName">Uživatel</strong>
+            <span id="profileEmail">E-mail uživatele</span>
+          </div>
+
+          <div class="menu-divider"></div>
+
+          <a href="#" id="profileLogoutLink">🚪 Odhlásit se</a>
         </div>
       </div>
 

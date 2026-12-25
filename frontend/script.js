@@ -307,7 +307,13 @@ window.onload = () => {
   const menuDropdown = document.getElementById("menuDropdown");
 
   if (menuButton && menuDropdown) {
-    menuButton.addEventListener("click", () => {
+    menuButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+
+      // Zavření profilového menu
+      profileDropdown?.classList.remove("open");
+
+      // Přepnutí hamburger menu
       menuDropdown.classList.toggle("open");
     });
 
@@ -320,7 +326,69 @@ window.onload = () => {
       }
     });
   }
+
+  // PROFILOVÉ MENU
+  const profileButton = document.getElementById("profileButton");
+  const profileDropdown = document.getElementById("profileDropdown");
+
+  // ÚDAJE PŘIHLÁŠENÉHO UŽIVATELE
+  const profileInitial = document.getElementById("profileInitial");
+  const profileName = document.getElementById("profileName");
+  const profileEmail = document.getElementById("profileEmail");
+
+  const savedUserName = localStorage.getItem("user_name");
+  const savedUserEmail = localStorage.getItem("user_email");
+
+  if (localStorage.getItem("access_token")) {
+    if (profileInitial && savedUserName) {
+      profileInitial.textContent = savedUserName.trim().charAt(0).toUpperCase();
+    }
+
+    if (profileName) {
+      profileName.textContent = savedUserName || "Uživatel";
+    }
+
+    if (profileEmail) {
+      profileEmail.textContent = savedUserEmail || "";
+    }
+  }
+
+  if (profileButton && profileDropdown) {
+    profileButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+
+      // Zavření hamburger menu
+      menuDropdown?.classList.remove("open");
+
+      // Přepnutí profilového menu
+      profileDropdown.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (event) => {
+      if (
+        !profileButton.contains(event.target) &&
+        !profileDropdown.contains(event.target)
+      ) {
+        profileDropdown.classList.remove("open");
+      }
+    });
+  }
 };
+
+// ODHLÁŠENÍ Z PROFILOVÉHO MENU
+const profileLogoutLink = document.getElementById("profileLogoutLink");
+
+if (profileLogoutLink) {
+  profileLogoutLink.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("user_name");
+    localStorage.removeItem("user_email");
+
+    window.location.href = "login.html";
+  });
+}
 
 function renderJobs(jobs) {
   const list = document.getElementById("jobs");

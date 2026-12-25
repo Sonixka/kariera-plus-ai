@@ -6,16 +6,84 @@
 
     <title>Přihlášení | Kariéra+ AI</title>
 
-    <!-- PWA nastavení -->
     <meta name="theme-color" content="#0b1020" />
     <meta name="description" content="Přihlas se do svého účtu Kariéra+ AI." />
 
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" type="image/png" href="icons/icon-192.png" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
-
-    <!-- Styly aplikace -->
     <link rel="stylesheet" href="style.css" />
+
+    <style>
+      /* Oko uvnitř pole pro heslo */
+      .auth-page .password-input-wrap {
+        position: relative;
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .auth-page .password-input-wrap input {
+        box-sizing: border-box;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        padding-right: 48px;
+      }
+
+      .auth-page .password-input-wrap .password-eye {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        transform: translateY(-50%);
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 36px;
+        height: 36px;
+        min-width: 0;
+        min-height: 0;
+        margin: 0;
+        padding: 6px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: #a7b5ca;
+        box-shadow: none;
+        cursor: pointer;
+      }
+
+      .auth-page .password-eye svg {
+        display: block;
+        width: 22px;
+        height: 22px;
+      }
+
+      .auth-page .password-eye:hover,
+      .auth-page .password-eye:focus-visible {
+        color: #00eaff;
+      }
+
+      .auth-page .password-eye:focus-visible {
+        outline: 2px solid currentColor;
+      }
+
+      .auth-page .password-eye .eye-slash {
+        display: none;
+      }
+
+      .auth-page .password-eye[aria-pressed="true"] .eye-slash {
+        display: block;
+      }
+
+      /* Zapomenuté heslo: celý text v samostatném řádku */
+      .auth-page .auth-forgot-wrap {
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+        margin-top: 10px;
+      }
+    </style>
   </head>
 
   <body>
@@ -24,13 +92,11 @@
         <div class="auth-logo">🤖</div>
 
         <h1>Kariéra+ AI</h1>
-
         <p class="auth-subtitle">Přihlášení do tvého kariérního asistenta</p>
 
         <form id="loginForm" class="auth-form">
           <div class="auth-field">
             <label for="loginEmail">📧 E-mail</label>
-
             <input
               type="email"
               id="loginEmail"
@@ -42,27 +108,45 @@
 
           <div class="auth-field">
             <label for="loginPassword">🔐 Heslo</label>
-
-            <input
-              type="password"
-              id="loginPassword"
-              placeholder="Tvoje heslo"
-              autocomplete="current-password"
-              required
-            />
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Tvoje heslo"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="password-eye"
+                data-toggle-password="loginPassword"
+                aria-label="Zobrazit heslo"
+                aria-controls="loginPassword"
+                aria-pressed="false"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path class="eye-slash" d="M3 3l18 18" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           <button type="submit" class="auth-button">👤 Přihlásit se</button>
-        </form>
 
-        <div
-          class="auth-forgot-wrap"
-          style="margin-top: 10px; text-align: right"
-        >
-          <button type="button" id="forgotPasswordBtn" class="auth-link-button">
+          <button type="button" id="forgotPasswordBtn" class="auth-button">
             🔑 Zapomenuté heslo
           </button>
-        </div>
+        </form>
 
         <form
           id="forgotPasswordForm"
@@ -100,12 +184,36 @@
 
           <div class="auth-field">
             <label for="newResetPassword">🔒 Nové heslo</label>
-            <input
-              type="password"
-              id="newResetPassword"
-              placeholder="Zadej nové heslo"
-              autocomplete="new-password"
-            />
+            <div class="password-input-wrap">
+              <input
+                type="password"
+                id="newResetPassword"
+                placeholder="Zadej nové heslo"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="password-eye"
+                data-toggle-password="newResetPassword"
+                aria-label="Zobrazit heslo"
+                aria-controls="newResetPassword"
+                aria-pressed="false"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path class="eye-slash" d="M3 3l18 18" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           <button
@@ -128,11 +236,32 @@
           <a href="register.html">📝 Registrovat se</a>
         </p>
 
-        <a href="index.html" class="auth-back"> ← Zpět na Kariéra+ AI </a>
+        <a href="index.html" class="auth-back">← Zpět na Kariéra+ AI</a>
       </div>
     </div>
 
     <script src="auth.js"></script>
     <script src="pwa.js"></script>
+
+    <script>
+      document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+        const passwordInput = document.getElementById(
+          button.dataset.togglePassword,
+        );
+
+        if (!passwordInput) return;
+
+        button.addEventListener("click", () => {
+          const showPassword = passwordInput.type === "password";
+
+          passwordInput.type = showPassword ? "text" : "password";
+          button.setAttribute("aria-pressed", String(showPassword));
+          button.setAttribute(
+            "aria-label",
+            showPassword ? "Skrýt heslo" : "Zobrazit heslo",
+          );
+        });
+      });
+    </script>
   </body>
 </html>
