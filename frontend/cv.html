@@ -111,7 +111,11 @@
       const uploadCvButton = document.getElementById("uploadCvButton");
       const cvUploadStatus = document.getElementById("cvUploadStatus");
       const cvAnalysisResult = document.getElementById("cvAnalysisResult");
-      const API_URL = "http://127.0.0.1:8000";
+      const API_URL =
+        window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "localhost"
+          ? "http://127.0.0.1:8000"
+          : "https://kariera-plus-ai-api.onrender.com";
       let selectedCvFile = null;
 
       async function loadSavedCvAnalysis() {

@@ -187,6 +187,12 @@
       const finishSimulation = document.getElementById("finishSimulation");
       const simulationStatus = document.getElementById("simulationStatus");
       const interviewHistory = document.getElementById("interviewHistory");
+      const API_URL =
+        window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "localhost"
+          ? "http://127.0.0.1:8000"
+          : "https://kariera-plus-ai-api.onrender.com";
+
       const interviewHistoryList = document.getElementById(
         "interviewHistoryList",
       );
@@ -208,7 +214,7 @@
           console.log("📂 NAČÍTÁM HISTORII POHOVORŮ...");
 
           const response = await fetch(
-            "http://127.0.0.1:8000/interview/simulation/results",
+            API_URL + "/interview/simulation/results",
             {
               method: "GET",
 
@@ -379,9 +385,7 @@
 
           startInterviewButton.textContent = "⏳ Připravuji pohovor...";
 
-          const response = await fetch(
-            "http://127.0.0.1:8000/interview/prepare",
-            {
+          const response = await fetch(API_URL + "/interview/prepare", {
               method: "POST",
 
               headers: {
@@ -421,9 +425,7 @@
         questionNumber = 1;
         conversation = [];
 
-        const response = await fetch(
-          "http://127.0.0.1:8000/interview/simulation/start",
-          {
+        const response = await fetch(API_URL + "/interview/simulation/start", {
             method: "POST",
 
             headers: {
@@ -481,9 +483,7 @@
             answer: answer,
           });
 
-          const response = await fetch(
-            "http://127.0.0.1:8000/interview/simulation/answer",
-            {
+          const response = await fetch(API_URL + "/interview/simulation/answer", {
               method: "POST",
 
               headers: {
@@ -563,9 +563,7 @@
         simulationStatus.textContent = "⏳ Vyhodnocuji celý pohovor...";
 
         try {
-          const response = await fetch(
-            "http://127.0.0.1:8000/interview/simulation/evaluate",
-            {
+          const response = await fetch(API_URL + "/interview/simulation/evaluate", {
               method: "POST",
 
               headers: {
