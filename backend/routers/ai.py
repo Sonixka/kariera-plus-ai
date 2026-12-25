@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
+from typing import Literal
 from backend.services.job_search import search_jobs
 from backend.services.job_matcher import calculate_job_match
 
@@ -11,7 +12,7 @@ class AISearchRequest(BaseModel):
     position: str
     location: str = ""
     skills: str = ""
-    workType: str = ""
+    workType: Literal["", "full-time", "part-time", "remote", "hybrid"] = ""
 
 
 class AIJobAnalysisRequest(BaseModel):
@@ -24,6 +25,14 @@ class AIJobAnalysisRequest(BaseModel):
     note: str = ""
 
 
+WORK_TYPE_TERMS = {
+    "full-time": ("full-time", "full time", "fulltime", "plný úvazek", "plny uvazek"),
+    "part-time": ("part-time", "part time", "parttime", "částečný úvazek", "castecny uvazek"),
+    "remote": ("remote", "work from home", "home office", "dálkově", "dalkove"),
+    "hybrid": ("hybrid", "hybridní", "hybridni"),
+}
+
+
 @router.post("/ai/search")
 async def ai_search(request: AISearchRequest):
 
@@ -32,6 +41,18 @@ async def ai_search(request: AISearchRequest):
         location=request.location,
         skills=request.skills,
     )
+
+    if request.workType:
+        terms = WORK_TYPE_TERMS[request.workType]
+        jobs = [
+            job
+            for job in jobs
+            if any(
+                term in str(job.get(field) or "").lower()
+                for field in ("employment_type", "workplace_type")
+                for term in terms
+            )
+        ]
 
     for job in jobs:
         match = calculate_job_match(

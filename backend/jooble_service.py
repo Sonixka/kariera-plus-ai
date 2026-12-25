@@ -327,6 +327,10 @@ def search_jooble(
                     "snippet",
                     "",
                 ),
+                "employment_type": job.get(
+                    "type",
+                    "",
+                ),
             }
         )
 
