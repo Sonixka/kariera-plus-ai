@@ -1,4 +1,4 @@
-const CACHE_NAME = "kariera-plus-ai-v4";
+const CACHE_NAME = "kariera-plus-ai-v5";
 
 const APP_FILES = [
   "./",
@@ -75,10 +75,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Statické soubory načítáme přednostně z cache
+  // Statické soubory: nejdřív ze sítě, z cache jen když jsi offline
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      return cachedResponse || fetch(request);
-    }),
+    fetch(request, { cache: "no-cache" })
+      .then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)),
+          );
+        }
+        return response;
+      })
+      .catch(() => caches.match(request)),
   );
 });

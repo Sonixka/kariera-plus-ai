@@ -1,5 +1,12 @@
+import json
+import logging
+import os
+import urllib.request
+
+from fastapi import BackgroundTasks
 from fastapi import APIRouter, Depends, HTTPException
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+import hashlib
 import secrets
 
 from backend.models.user import (
@@ -185,55 +192,65 @@ def change_password(
     return {"message": "Heslo bylo úspěšně změněno."}
 
 
+def send_reset_email(email: str, token: str):
+    body = {
+        "sender": {"name": "Kariéra+ AI", "email": os.getenv("MAIL_FROM")},
+        "to": [{"email": email}],
+        "subject": "Obnovení hesla",
+        "textContent": f"Tvůj kód pro obnovení hesla: {token}\nPlatí 15 minut.",
+    }
+    request = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(body).encode("utf-8"),
+        headers={
+            "api-key": os.getenv("BREVO_API_KEY", ""),
+            "content-type": "application/json",
+        },
+    )
+    try:
+        urllib.request.urlopen(request, timeout=10).close()
+    except Exception:
+        logging.exception("Odeslání e-mailu pro obnovení hesla selhalo")
+
+
 @router.post("/forgot-password")
-def forgot_password(request: ForgotPasswordRequest):
+def forgot_password(request: ForgotPasswordRequest, background_tasks: BackgroundTasks):
+    # Bez nastaveného e-mailu je obnovení hesla vypnuté
+    if not os.getenv("BREVO_API_KEY") or not os.getenv("MAIL_FROM"):
+        raise HTTPException(status_code=503, detail="Obnovení hesla je dočasně nedostupné.")
+
     email = str(request.email).strip().lower()
+    response = {"message": "Pokud účet existuje, poslali jsme na e-mail kód (platí 15 minut)."}
 
     conn = get_connection()
     try:
         cursor = conn.cursor()
-        cursor.execute(
-            "SELECT id FROM users WHERE email = ?",
-            (email,),
-        )
+        cursor.execute("SELECT id FROM users WHERE email = ?", (email,))
         user = cursor.fetchone()
-
         if not user:
-            return {
-                "message": "Pokud účet s tímto e-mailem existuje, byl vygenerován kód pro obnovení hesla."
-            }
+            return response
 
-        user_id = user[0]
-        reset_token = secrets.token_urlsafe(24)
-        expires_at = (datetime.now() + timedelta(minutes=15)).strftime("%Y-%m-%d %H:%M:%S")
-
+        token = secrets.token_urlsafe(24)
+        now = datetime.now(timezone.utc)
+        cursor.execute("DELETE FROM password_reset_tokens WHERE user_id = ?", (user[0],))
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS password_reset_tokens (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL,
-                token TEXT NOT NULL UNIQUE,
-                expires_at TEXT NOT NULL,
-                used INTEGER NOT NULL DEFAULT 0
-            )
-            """
-        )
-
-        cursor.execute(
-            """
-            INSERT INTO password_reset_tokens (user_id, token, expires_at, used)
-            VALUES (?, ?, ?, 0)
+            INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, used_at, created_at)
+            VALUES (?, ?, ?, NULL, ?)
             """,
-            (user_id, reset_token, expires_at),
+            (
+                user[0],
+                hashlib.sha256(token.encode("utf-8")).hexdigest(),
+                (now + timedelta(minutes=15)).isoformat(),
+                now.isoformat(),
+            ),
         )
         conn.commit()
     finally:
         conn.close()
 
-    return {
-        "message": "Kód pro obnovení hesla byl vygenerován (platí 15 minut).",
-        "reset_token": reset_token,
-    }
+    background_tasks.add_task(send_reset_email, email, token)
+    return response
 
 
 @router.post("/reset-password")
@@ -245,41 +262,32 @@ def reset_password(request: ResetPasswordRequest):
     if len(request.new_password) < 6:
         raise HTTPException(status_code=422, detail="Nové heslo musí mít alespoň 6 znaků.")
 
+    token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
     conn = get_connection()
     try:
         cursor = conn.cursor()
         cursor.execute(
             """
-            CREATE TABLE IF NOT EXISTS password_reset_tokens (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL,
-                token TEXT NOT NULL UNIQUE,
-                expires_at TEXT NOT NULL,
-                used INTEGER NOT NULL DEFAULT 0
-            )
-            """
-        )
-
-        cursor.execute(
-            """
-            SELECT id, user_id, expires_at, used
+            SELECT id, user_id, expires_at, used_at
             FROM password_reset_tokens
-            WHERE token = ?
+            WHERE token_hash = ?
             """,
-            (token,),
+            (token_hash,),
         )
         row = cursor.fetchone()
 
         if not row:
             raise HTTPException(status_code=400, detail="Neplatný kód pro obnovení hesla.")
 
-        token_id, user_id, expires_at_str, used = row
+        token_id, user_id, expires_at_str, used_at = row
 
-        if used:
+        if used_at is not None:
             raise HTTPException(status_code=400, detail="Tento kód už byl použit.")
 
-        expires_at = datetime.strptime(expires_at_str, "%Y-%m-%d %H:%M:%S")
-        if datetime.now() > expires_at:
+        expires_at = datetime.fromisoformat(expires_at_str)
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) > expires_at:
             raise HTTPException(status_code=400, detail="Platnost kódu vypršela.")
 
         cursor.execute(
@@ -287,8 +295,8 @@ def reset_password(request: ResetPasswordRequest):
             (hash_password(request.new_password), user_id),
         )
         cursor.execute(
-            "UPDATE password_reset_tokens SET used = 1 WHERE id = ?",
-            (token_id,),
+            "UPDATE password_reset_tokens SET used_at = ? WHERE id = ?",
+            (datetime.now(timezone.utc).isoformat(), token_id),
         )
         conn.commit()
     finally:

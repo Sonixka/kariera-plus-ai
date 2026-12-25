@@ -979,8 +979,21 @@ select option {
 .top-menu {
   position: fixed;
   top: 20px;
+  left: 20px;
   right: 20px;
   z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  pointer-events: none;
+}
+
+.top-menu > * {
+  pointer-events: auto;
 }
 
 .menu-button {
@@ -1011,12 +1024,15 @@ select option {
   transform: translateY(-1px);
 }
 
+/* HAMBURGER ROZBALOVACÍ MENU */
 .menu-dropdown {
-  position: absolute;
-  top: 55px;
-  right: 0;
+  position: fixed;
+  top: 78px;
+  left: 20px;
+  right: auto;
 
   width: 230px;
+  max-width: calc(100vw - 40px);
   padding: 8px;
 
   background: white;
@@ -1025,6 +1041,7 @@ select option {
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 
   display: none;
+  z-index: 1001;
 }
 
 .menu-dropdown.open {
@@ -4717,4 +4734,210 @@ select option {
 
   text-shadow: 0 0 10px rgba(34, 211, 238, 0.25) !important;
   box-shadow: none !important;
+}
+
+/* Ikona oka uvnitř přihlašovacího pole */
+.password-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrap input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-input-wrap .password-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a7b5ca;
+  cursor: pointer;
+}
+
+.password-eye svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.password-eye:hover,
+.password-eye:focus-visible {
+  color: #00eaff;
+}
+
+.password-eye:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+.password-eye .eye-slash {
+  display: none;
+}
+
+.password-eye[aria-pressed="true"] .eye-slash {
+  display: block;
+}
+
+/* =====================================
+   UŽIVATELSKÝ PROFIL – HORNÍ NAVIGACE
+===================================== */
+
+/* PROFILOVÁ IKONA */
+
+.profile-button {
+  position: relative;
+  margin-left: auto;
+
+  width: 46px;
+  height: 46px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+
+  background: linear-gradient(135deg, #00eaff, #7161ff);
+
+  color: white;
+  font-size: 21px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(0, 234, 255, 0.4);
+}
+
+/* ROZBALOVACÍ PROFIL */
+
+/* PROFILOVÉ ROZBALOVACÍ MENU */
+.profile-dropdown {
+  position: fixed;
+  top: 78px;
+  right: 20px;
+  left: auto;
+
+  width: 245px;
+  max-width: calc(100vw - 40px);
+  padding: 10px;
+
+  display: none;
+
+  background: white;
+  border-radius: 14px;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+
+  z-index: 1001;
+}
+
+.profile-dropdown.open {
+  display: block;
+}
+
+.profile-dropdown-header {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-dropdown-header strong {
+  color: #111827;
+  font-size: 15px;
+}
+
+.profile-dropdown-header span {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.profile-dropdown a {
+  display: block;
+  padding: 11px 13px;
+
+  border-radius: 9px;
+
+  color: #374151;
+  text-decoration: none;
+  font-size: 14px;
+
+  transition: background 0.2s ease;
+}
+
+.profile-dropdown a:hover {
+  background: #f3f4f6;
+}
+
+/* Rozložení horní navigace */
+.top-menu {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.top-menu > * {
+  pointer-events: auto;
+}
+
+.top-menu > .menu-button,
+.top-menu > .profile-button {
+  position: static;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+}
+
+/* Nabídky se zobrazí jen po otevření */
+.top-menu > .menu-dropdown,
+.top-menu > .profile-dropdown {
+  position: absolute;
+  top: 58px;
+  bottom: auto;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: calc(100dvh - 98px);
+  overflow-y: auto;
+  display: none;
+}
+
+.top-menu > .menu-dropdown {
+  left: 0;
+  right: auto;
+}
+
+.top-menu > .profile-dropdown {
+  left: auto;
+  right: 0;
+}
+
+.top-menu > .menu-dropdown.open,
+.top-menu > .profile-dropdown.open {
+  display: block;
 }

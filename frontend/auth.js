@@ -155,6 +155,7 @@ if (loginForm) {
 
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("user_name", data.user.name);
+      localStorage.setItem("user_email", data.user.email);
 
       message.textContent = "✅ Přihlášení proběhlo úspěšně.";
 
@@ -317,15 +318,8 @@ if (forgotPasswordForm) {
         throw new Error(errorMessage);
       }
 
-      if (data.reset_token) {
-        if (tokenInput) {
-          tokenInput.value = data.reset_token;
-        }
-        if (resetPasswordForm) {
-          resetPasswordForm.style.display = "block";
-        }
-      } else if (resetPasswordForm) {
-        resetPasswordForm.style.display = "none";
+      if (resetPasswordForm) {
+        resetPasswordForm.style.display = "block";
       }
 
       message.textContent =
