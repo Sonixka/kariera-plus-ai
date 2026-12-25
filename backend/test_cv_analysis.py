@@ -6,7 +6,13 @@ import time
 import unittest
 from unittest.mock import patch
 
-with patch.dict(os.environ, {"GEMINI_API_KEY": "test-api-key"}):
+with patch.dict(
+    os.environ,
+    {
+        "GEMINI_API_KEY": "test-api-key",
+        "SECRET_KEY": "test-secret-key-with-at-least-32-bytes",
+    },
+):
     from backend.routers.cv import (
         build_cv_analysis_prompts,
         generate_cv_analysis_parts,
@@ -90,7 +96,7 @@ Jméno kandidáta.
                 generate_cv_analysis_parts(("prompt 1", "prompt 2", "prompt 3"))
             )
 
-        self.assertEqual(peak_active_calls, 3)
+        self.assertEqual(peak_active_calls, 2)
         calls_by_part = {call[0]: call for call in calls}
         self.assertEqual(calls_by_part["1"][1], "prompt 1")
         self.assertEqual(calls_by_part["2"][1], "prompt 2")

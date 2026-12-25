@@ -1,3 +1,4 @@
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -7,9 +8,10 @@ from unittest.mock import patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from backend.routers.auth import router
-from backend.services.auth_service import hash_password, verify_password
-from backend.utils.security import create_access_token
+with patch.dict(os.environ, {"SECRET_KEY": "test-secret-key-with-at-least-32-bytes"}):
+    from backend.routers.auth import router
+    from backend.services.auth_service import hash_password, verify_password
+    from backend.utils.security import create_access_token
 
 
 class TestPasswordChange(unittest.TestCase):
@@ -27,6 +29,18 @@ class TestPasswordChange(unittest.TestCase):
                     name TEXT NOT NULL,
                     email TEXT NOT NULL UNIQUE,
                     password_hash TEXT NOT NULL
+                )
+                """
+            )
+            connection.execute(
+                """
+                CREATE TABLE password_reset_tokens (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    token_hash TEXT NOT NULL UNIQUE,
+                    expires_at TEXT NOT NULL,
+                    used_at TEXT,
+                    created_at TEXT NOT NULL
                 )
                 """
             )
@@ -115,3 +129,41 @@ class TestPasswordChange(unittest.TestCase):
         )
 
         self.assertIn(response.status_code, (401, 403))
+
+    
+    def test_password_reset_uses_schema_and_one_time_token(self):
+        env = {"BREVO_API_KEY": "test-key", "MAIL_FROM": "test@example.com"}
+        with patch.dict(os.environ, env), patch(
+            "backend.routers.auth.send_reset_email"
+        ) as send_email:
+            response = self.client.post(
+                "/auth/forgot-password",
+                json={"email": "test@example.com"},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("reset_token", response.json())
+        reset_token = send_email.call_args.args[1]
+
+        connection = sqlite3.connect(self.database_path)
+        try:
+            stored_token_hash = connection.execute(
+                "SELECT token_hash FROM password_reset_tokens"
+            ).fetchone()[0]
+        finally:
+            connection.close()
+
+        self.assertNotEqual(stored_token_hash, reset_token)
+
+        response = self.client.post(
+            "/auth/reset-password",
+            json={"token": reset_token, "new_password": "new-pass"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(verify_password("new-pass", self.stored_password_hash()))
+
+        response = self.client.post(
+            "/auth/reset-password",
+            json={"token": reset_token, "new_password": "another-pass"},
+        )
+        self.assertEqual(response.status_code, 400)

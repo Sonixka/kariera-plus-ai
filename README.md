@@ -74,26 +74,28 @@ Aplikace je zaměřena na český pracovní trh. Při vyhledávání využívá 
 kariera-plus-ai/
 │
 ├── backend/
+│   ├── cv_parser.py
 │   ├── database/
 │   ├── models/
 │   ├── routers/
 │   ├── services/
 │   ├── uploads/
 │   ├── utils/
+│   ├── test_*.py
 │   └── main.py
 │
 ├── frontend/
-│   ├── ai_analysis.html
+│   ├── ai-analysis.html
 │   ├── cv-builder.html
 │   ├── cv.html
+│   ├── home.html
 │   ├── index.html
 │   ├── interview.html
 │   ├── login.html
-│   ├── registre.html
+│   ├── register.html
 │   └── style.css
 │
-├── tests/
-├── .env
+├── test_cv_parser.py
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -160,6 +162,7 @@ pip install -r requirements.txt
 V kořenové složce projektu vytvoř soubor `.env` a nastav potřebné API klíče a konfigurační hodnoty podle používaných služeb.
 
 Pro AI funkce je potřeba platný přístup ke Google Gemini API.
+Backend vyžaduje také `SECRET_KEY` (alespoň 32 znaků); pro vyhledávání z externích zdrojů nastav `JOOBLE_API_KEY` a `STARTUPJOBS_API_KEY`.
 
 **Důležité:** Soubor `.env` s tajnými klíči nikdy neukládej do veřejného GitHub repozitáře.
 
