@@ -7,6 +7,12 @@ const API_URL =
 async function loadJobs() {
   const token = localStorage.getItem("access_token");
 
+  if (!token) {
+    allJobs = [];
+    document.getElementById("empty").style.display = "block";
+    return;
+  }
+
   const res = await fetch(API_URL + "/jobs", {
     method: "GET",
     headers: {
