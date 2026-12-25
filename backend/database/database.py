@@ -2,7 +2,9 @@
 import os
 import importlib
 import sqlite3
+import hashlib
 from pathlib import Path
+from datetime import datetime, timezone
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATABASE_NAME = PROJECT_ROOT / "jobs.db"
@@ -168,6 +170,57 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
+
+        reset_token_columns = {
+            row[1]
+            for row in cursor.execute(
+                "PRAGMA table_info(password_reset_tokens)"
+            ).fetchall()
+        }
+
+        if "token_hash" not in reset_token_columns and "token" in reset_token_columns:
+            cursor.execute(
+                "ALTER TABLE password_reset_tokens "
+                "RENAME TO password_reset_tokens_legacy"
+            )
+            cursor.execute("""
+                CREATE TABLE password_reset_tokens (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL,
+                    token_hash TEXT NOT NULL UNIQUE,
+                    expires_at TEXT NOT NULL,
+                    used_at TEXT,
+                    created_at TEXT NOT NULL
+                )
+            """)
+            legacy_tokens = cursor.execute(
+                """
+                SELECT id, user_id, token, expires_at, used
+                FROM password_reset_tokens_legacy
+                """
+            ).fetchall()
+            migrated_at = datetime.now(timezone.utc).isoformat()
+            for token_id, user_id, token, expires_at, used in legacy_tokens:
+                token_hash = hashlib.sha256(
+                    token.encode("utf-8")
+                ).hexdigest()
+                cursor.execute(
+                    """
+                    INSERT INTO password_reset_tokens (
+                        id, user_id, token_hash, expires_at, used_at, created_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        token_id,
+                        user_id,
+                        token_hash,
+                        expires_at,
+                        migrated_at if used else None,
+                        migrated_at,
+                    ),
+                )
+            cursor.execute("DROP TABLE password_reset_tokens_legacy")
 
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS cv_profiles (
