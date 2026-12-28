@@ -4941,3 +4941,108 @@ select option {
 .top-menu > .profile-dropdown.open {
   display: block;
 }
+
+/* ===== Analýza CV: mezery a nadpisy ===== */
+
+/* Menší mezery */
+#cvAnalysisResult .cv-analysis-section {
+  margin: 18px 0;
+  padding-bottom: 10px;
+}
+#cvAnalysisResult .cv-analysis-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+#cvAnalysisResult .cv-ai-text p {
+  margin: 6px 0 10px;
+  line-height: 1.65;
+}
+#cvAnalysisResult .cv-ai-text p:empty {
+  display: none;
+}
+#cvAnalysisResult .cv-ai-text br + br {
+  display: none;
+}
+#cvAnalysisResult .cv-analysis-list {
+  margin: 6px 0 10px;
+}
+#cvAnalysisResult .cv-analysis-list li {
+  margin: 4px 0;
+  line-height: 1.6;
+}
+
+/* Hlavní nadpis: velký, v barevném pruhu */
+#cvAnalysisResult .cv-analysis-section > h3 {
+  font-size: 1.4rem;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: rgba(0, 220, 255, 0.09);
+}
+
+/* Podnadpis: menší, velkými písmeny */
+#cvAnalysisResult
+  .cv-analysis-section
+  h4:not(.cv-position-group):not(.cv-job-title) {
+  margin: 16px 0 6px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #a5b4fc;
+}
+
+/* ===== Oprava mezer v kartách pozic ===== */
+#cvAnalysisResult .cv-job-card {
+  padding: 14px 18px;
+  margin: 8px 0 22px;
+}
+
+#cvAnalysisResult .cv-job-card .cv-job-detail {
+  display: block !important;
+  margin: 0 !important;
+  padding: 10px 0 !important;
+  min-height: 0;
+  white-space: normal;
+}
+
+#cvAnalysisResult .cv-job-card .cv-job-detail strong {
+  display: block;
+  width: auto;
+  height: auto;
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #67e8f9;
+}
+
+#cvAnalysisResult .cv-job-card .cv-job-detail span {
+  display: block;
+}
+#cvAnalysisResult .cv-job-card br {
+  display: none;
+}
+
+/* ===== Skupina pozic: nenápadný fialový štítek ===== */
+#cvAnalysisResult .cv-ai-text h4.cv-position-group {
+  margin: 24px 0 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: #c4b5fd !important;
+  font-size: 0.9rem !important;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: none !important;
+}
+
+/* ===== Název pozice: velký bílý ===== */
+#cvAnalysisResult .cv-ai-text h4.cv-job-title,
+#cvAnalysisResult .cv-ai-text h4:has(+ .cv-job-card) {
+  margin: 16px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: #ffffff !important;
+  font-size: 1.25rem !important;
+  text-transform: none;
+  letter-spacing: 0;
+}
