@@ -347,6 +347,15 @@
           .replace(/^\s*[-*]\s*Celkov[eé]\s+sk[oó]re\s*:?[^\n]*$/gim, "")
           .replace(/^\s*Celkov[eé]\s+sk[oó]re\s*:?[^\n]*$/gim, "");
 
+        // Řádek s dvojtečkou nebo slovem "pozice" je skupina, jinak název pozice
+        const jobHeading = (text) => {
+          const html = formatInlineText(text);
+          const cssClass = /:\s*$|pozice/i.test(html)
+            ? "cv-position-group"
+            : "cv-job-title";
+          return `<h4 class="${cssClass}">${html}</h4>`;
+        };
+
         let sectionOpen = false;
         let output = "";
         let listOpen = false;
@@ -401,7 +410,7 @@
               jobsOpen = /pozic/i.test(headingText);
             } else {
               if (jobsOpen) {
-                output += `<h4 class="cv-position-group">${formatInlineText(headingText)}</h4>`;
+                output += jobHeading(headingText);
               } else {
                 output += `<h4>${formatInlineText(headingText)}</h4>`;
               }
@@ -461,7 +470,7 @@
             closeJob();
 
             // Nový samostatný nadpis pracovní pozice.
-            output += `<h4 class="cv-position-group">${formatInlineText(line)}</h4>`;
+            output += jobHeading(line);
           } else {
             output += `<p>${formatInlineText(line)}</p>`;
           }
