@@ -386,19 +386,18 @@
           startInterviewButton.textContent = "⏳ Připravuji pohovor...";
 
           const response = await fetch(API_URL + "/interview/prepare", {
-              method: "POST",
+            method: "POST",
 
-              headers: {
-                "Content-Type": "application/json",
-              },
-
-              body: JSON.stringify({
-                position: position,
-                company: company,
-                interview_type: interviewType,
-              }),
+            headers: {
+              "Content-Type": "application/json",
             },
-          );
+
+            body: JSON.stringify({
+              position: position,
+              company: company,
+              interview_type: interviewType,
+            }),
+          });
 
           const data = await response.json();
 
@@ -426,18 +425,17 @@
         conversation = [];
 
         const response = await fetch(API_URL + "/interview/simulation/start", {
-            method: "POST",
+          method: "POST",
 
-            headers: {
-              "Content-Type": "application/json",
-            },
-
-            body: JSON.stringify({
-              position: position,
-              company: company,
-            }),
+          headers: {
+            "Content-Type": "application/json",
           },
-        );
+
+          body: JSON.stringify({
+            position: position,
+            company: company,
+          }),
+        });
 
         const data = await response.json();
 
@@ -483,7 +481,9 @@
             answer: answer,
           });
 
-          const response = await fetch(API_URL + "/interview/simulation/answer", {
+          const response = await fetch(
+            API_URL + "/interview/simulation/answer",
+            {
               method: "POST",
 
               headers: {
@@ -563,7 +563,9 @@
         simulationStatus.textContent = "⏳ Vyhodnocuji celý pohovor...";
 
         try {
-          const response = await fetch(API_URL + "/interview/simulation/evaluate", {
+          const response = await fetch(
+            API_URL + "/interview/simulation/evaluate",
+            {
               method: "POST",
 
               headers: {
@@ -807,7 +809,66 @@
         return html;
       }
 
-      loadSavedInterviewResults();
+      function escapeText(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function showPreparationResult(result, position, company) {
+        const resultBox = document.createElement("div");
+        resultBox.className = "card interview-result";
+        resultBox.innerHTML = `
+          <h2>🤖 Příprava na pohovor</h2>
+          <p class="interview-result-info">
+            <strong>${escapeText(position)}</strong>
+            ${company ? ` · ${escapeText(company)}` : ""}
+          </p>
+          ${formatPreparation(result)}
+        `;
+
+        document.querySelector(".interview-result")?.remove();
+        simulationArea.insertAdjacentElement("beforebegin", resultBox);
+        resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function formatPreparation(result) {
+        let questions;
+
+        try {
+          // Vybere z odpovědi jen samotný seznam otázek
+          const text = String(result);
+          questions = JSON.parse(
+            text.slice(text.indexOf("["), text.lastIndexOf("]") + 1),
+          );
+        } catch {
+          return `<div class="prep-plain">${escapeText(result)}</div>`;
+        }
+
+        const areas = {};
+        questions.forEach((item) => {
+          (areas[item.oblast] ||= []).push(item);
+        });
+
+        return Object.entries(areas)
+          .map(
+            ([area, items]) => `
+              <section class="prep-area">
+                <h3>${escapeText(area)}</h3>
+                ${items
+                  .map(
+                    (item) => `
+                      <div class="prep-card">
+                        <p class="prep-question">${escapeText(item.otazka)}</p>
+                        <p class="prep-tip">💡 ${escapeText(item.rada)}</p>
+                      </div>`,
+                  )
+                  .join("")}
+              </section>`,
+          )
+          .join("");
+      }
     </script>
 
     <script>
@@ -829,6 +890,79 @@
         });
       }
     </script>
+
+    <script>
+      function formatPreparation(result) {
+        const text = String(result);
+        let data;
+
+        try {
+          const start = text.search(/[\[{]/);
+          const end = Math.max(text.lastIndexOf("]"), text.lastIndexOf("}"));
+          data = JSON.parse(text.slice(start, end + 1));
+        } catch {
+          return `<div class="prep-plain">${escapeText(text)}</div>`;
+        }
+
+        const plain = (key) =>
+          key
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+        function render(node, key) {
+          if (node === null || node === undefined || node === "") return "";
+
+          if (Array.isArray(node)) {
+            return node.map((item) => render(item, key)).join("");
+          }
+
+          if (typeof node === "object") {
+            const inner = Object.entries(node)
+              .map(([name, value]) => {
+                const clean = plain(name);
+                const known =
+                  /^(oblast|otazk|question|rad|tip|doporuc|polozk|sekc|kategor|data|item|nazev|\d)/.test(
+                    clean,
+                  );
+                const title =
+                  !known && typeof value === "object"
+                    ? `<h3>${escapeText(name)}</h3>`
+                    : "";
+                return title + render(value, clean);
+              })
+              .join("");
+            const isCard = Object.keys(node).some((n) =>
+              /^(otazk|question)/.test(plain(n)),
+            );
+            return isCard ? `<div class="prep-card">${inner}</div>` : inner;
+          }
+
+          const value = escapeText(node);
+          if (/^(oblast|nazev|sekc|kategor)/.test(key))
+            return `<h3>${value}</h3>`;
+          if (/^(otazk|question)/.test(key))
+            return `<p class="prep-question">${value}</p>`;
+          if (/^(rad|tip|doporuc)/.test(key))
+            return `<p class="prep-tip">💡 ${value}</p>`;
+          return `<p>${value}</p>`;
+        }
+
+        // Stejný nadpis oblasti ukáže jen jednou
+        let last = "";
+        const html = render(data, "").replace(
+          /<h3>(.*?)<\/h3>/g,
+          (heading, title) => {
+            if (title === last) return "";
+            last = title;
+            return heading;
+          },
+        );
+
+        return `<div class="prep-area">${html}</div>`;
+      }
+    </script>
+
     <script src="pwa.js"></script>
   </body>
 </html>
