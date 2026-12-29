@@ -674,4 +674,18 @@ def search_jobs(
         seen.add(key)
         unique_results.append(job)
 
+    # Málo nabídek ve městě: doplníme i z celé ČR
+    if location.strip() and len(unique_results) < 10:
+        for job in search_jobs(position=position, skills=skills):
+            key = tuple(
+                (job.get(field) or "").strip().lower()
+                for field in ("title", "company", "location")
+            )
+            if key not in seen:
+                seen.add(key)
+                place = job.get("location") or "Neuvedeno"
+                unique_results.append(
+                    {**job, "location": f"{place} (mimo {location})"}
+                )
+
     return unique_results
