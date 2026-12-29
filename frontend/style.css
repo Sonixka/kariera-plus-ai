@@ -5177,3 +5177,301 @@ select option {
   border: none;
   background: none;
 }
+
+/* ==========================================
+   KARIÉRA+ AI - SIMULOVANÝ POHOVOR
+   Profesionální chatový design
+========================================== */
+
+/* Hlavní karta simulace */
+.interview-simulation {
+  padding: 30px;
+  border-radius: 22px;
+  background: linear-gradient(
+    135deg,
+    rgba(28, 43, 70, 0.96),
+    rgba(39, 24, 69, 0.96)
+  );
+  border: 1px solid rgba(57, 195, 255, 0.3);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* Hlavička pohovoru */
+.simulation-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.simulation-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #ffffff;
+}
+
+#simulationQuestionNumber {
+  padding: 8px 15px;
+  border-radius: 30px;
+  background: rgba(105, 90, 230, 0.22);
+  border: 1px solid rgba(160, 140, 255, 0.35);
+  color: #ddd6ff;
+  font-weight: 600;
+}
+
+/* Aktuální otázka personalisty */
+.simulation-question {
+  padding: 24px;
+  margin-bottom: 24px;
+  border-radius: 18px;
+  background: rgba(17, 26, 47, 0.72);
+  border: 1px solid rgba(100, 160, 255, 0.22);
+  border-left: 4px solid #22d3ee;
+}
+
+.simulation-question-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #67e8f9;
+  margin-bottom: 12px;
+}
+
+#simulationQuestion {
+  color: #f8fafc;
+  font-size: 1.12rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+/* Sekce historie */
+.simulation-history-section {
+  margin: 24px 0 30px;
+}
+
+/* Tlačítko historie */
+.simulation-history-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  width: 100%;
+  padding: 15px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  background: rgba(91, 66, 157, 0.28);
+  color: #f5f3ff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.simulation-history-toggle:hover {
+  background: rgba(115, 80, 190, 0.4);
+  border-color: #a78bfa;
+}
+
+.simulation-history-toggle:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 3px;
+}
+
+.history-arrow {
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+/* Rozbalovací panel historie */
+.simulation-chat-history {
+  margin-top: 16px;
+  padding: 20px;
+  max-height: 380px;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: rgba(10, 17, 34, 0.65);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+/* Důležité: skrytý panel musí zůstat skrytý */
+.simulation-chat-history[hidden] {
+  display: none;
+}
+
+/* Kontejner zpráv */
+.simulation-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Společný vzhled chatových bublin */
+.simulation-chat-bubble {
+  width: fit-content;
+  max-width: 82%;
+  padding: 16px 20px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+.simulation-chat-bubble strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+}
+
+.simulation-chat-bubble p {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* Bublina AI personalisty */
+.simulation-chat-bubble.ai-message {
+  align-self: flex-start;
+  background: #263653;
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-bottom-left-radius: 5px;
+  color: #f1f5f9;
+}
+
+.simulation-chat-bubble.ai-message strong {
+  color: #67e8f9;
+}
+
+/* Bublina uchazeče */
+.simulation-chat-bubble.user-message {
+  align-self: flex-end;
+  background: #49358a;
+  border: 1px solid rgba(196, 181, 253, 0.35);
+  border-bottom-right-radius: 5px;
+  color: #ffffff;
+}
+
+.simulation-chat-bubble.user-message strong {
+  color: #ddd6fe;
+}
+
+/* Odpověď uživatele */
+.simulation-answer {
+  margin-top: 26px;
+  margin-bottom: 20px;
+}
+
+.simulation-answer label {
+  display: block;
+  margin-bottom: 12px;
+  color: #f8fafc;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+#simulationAnswer {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 180px;
+  padding: 18px;
+  border-radius: 15px;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
+  font: inherit;
+  line-height: 1.65;
+  resize: vertical;
+  transition: border-color 0.2s ease;
+}
+
+#simulationAnswer::placeholder {
+  color: #aebddd;
+}
+
+#simulationAnswer:focus {
+  outline: none;
+  border-color: #67e8f9;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.13);
+}
+
+/* Akční tlačítka */
+.simulation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.simulation-actions button {
+  padding: 14px 22px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#sendSimulationAnswer {
+  background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+  color: #ffffff;
+  border: none;
+}
+
+#finishSimulation {
+  background: rgba(139, 92, 246, 0.18);
+  color: #f5f3ff;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+}
+
+.simulation-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Stavové zprávy */
+#simulationStatus:not(:empty) {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.75);
+  color: #e2e8f0;
+  line-height: 1.5;
+}
+
+/* Mobilní zobrazení */
+@media (max-width: 700px) {
+  .interview-simulation {
+    padding: 20px 15px;
+    border-radius: 16px;
+  }
+
+  .simulation-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .simulation-question {
+    padding: 18px;
+  }
+
+  #simulationQuestion {
+    font-size: 1rem;
+  }
+
+  .simulation-chat-history {
+    padding: 12px;
+    max-height: 320px;
+  }
+
+  .simulation-chat-bubble {
+    max-width: 94%;
+    padding: 13px 15px;
+  }
+
+  .simulation-actions {
+    flex-direction: column;
+  }
+
+  .simulation-actions button {
+    width: 100%;
+  }
+}

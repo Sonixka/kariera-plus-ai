@@ -124,6 +124,32 @@
             <div id="simulationQuestion"></div>
           </div>
 
+          <!-- ROZBALITELNÁ HISTORIE POHOVORU -->
+          <div class="simulation-history-section">
+            <button
+              type="button"
+              id="toggleSimulationHistory"
+              class="simulation-history-toggle"
+              aria-expanded="false"
+              aria-controls="simulationChatHistory"
+            >
+              💬 Zobrazit předchozí konverzaci
+              <span class="history-arrow">▼</span>
+            </button>
+
+            <div
+              id="simulationChatHistory"
+              class="simulation-chat-history"
+              hidden
+            >
+              <div
+                id="simulationChatMessages"
+                class="simulation-chat-messages"
+                aria-live="polite"
+              ></div>
+            </div>
+          </div>
+
           <div class="simulation-answer">
             <label for="simulationAnswer">Tvoje odpověď</label>
 
@@ -186,6 +212,33 @@
       );
       const finishSimulation = document.getElementById("finishSimulation");
       const simulationStatus = document.getElementById("simulationStatus");
+      // =====================================
+      // HISTORIE SIMULOVANÉHO POHOVORU
+      // =====================================
+
+      const toggleSimulationHistory = document.getElementById(
+        "toggleSimulationHistory",
+      );
+
+      const simulationChatHistory = document.getElementById(
+        "simulationChatHistory",
+      );
+
+      const simulationChatMessages = document.getElementById(
+        "simulationChatMessages",
+      );
+
+      // Otevření a zavření historie
+      toggleSimulationHistory.addEventListener("click", () => {
+        const isOpen = !simulationChatHistory.hidden;
+
+        simulationChatHistory.hidden = isOpen;
+
+        toggleSimulationHistory.setAttribute("aria-expanded", String(!isOpen));
+
+        toggleSimulationHistory.querySelector(".history-arrow").textContent =
+          isOpen ? "▼" : "▲";
+      });
       const interviewHistory = document.getElementById("interviewHistory");
       const API_URL =
         window.location.hostname === "127.0.0.1" ||
@@ -202,6 +255,43 @@
       let currentQuestion = "";
       let questionNumber = 1;
       let conversation = [];
+
+      // =====================================
+      // ZOBRAZENÍ HISTORIE KONVERZACE
+      // =====================================
+
+      function renderSimulationChat() {
+        // Vymažeme předchozí obsah, aby se zprávy neduplikovaly.
+        simulationChatMessages.replaceChildren();
+
+        conversation.forEach((item, index) => {
+          // Otázka personalisty
+          const questionBubble = document.createElement("div");
+          questionBubble.className = "simulation-chat-bubble ai-message";
+
+          const questionLabel = document.createElement("strong");
+          questionLabel.textContent = `🤖 Personalista · Otázka ${index + 1}`;
+
+          const questionText = document.createElement("p");
+          questionText.textContent = item.question;
+
+          questionBubble.append(questionLabel, questionText);
+
+          // Odpověď uchazeče
+          const answerBubble = document.createElement("div");
+          answerBubble.className = "simulation-chat-bubble user-message";
+
+          const answerLabel = document.createElement("strong");
+          answerLabel.textContent = "👤 Tvoje odpověď";
+
+          const answerText = document.createElement("p");
+          answerText.textContent = item.answer;
+
+          answerBubble.append(answerLabel, answerText);
+
+          simulationChatMessages.append(questionBubble, answerBubble);
+        });
+      }
 
       async function loadSavedInterviewResults() {
         const token = localStorage.getItem("access_token");
@@ -424,6 +514,16 @@
         questionNumber = 1;
         conversation = [];
 
+        // Vyčištění historie při novém pohovoru
+        renderSimulationChat();
+
+        simulationChatHistory.hidden = true;
+
+        toggleSimulationHistory.setAttribute("aria-expanded", "false");
+
+        toggleSimulationHistory.querySelector(".history-arrow").textContent =
+          "▼";
+
         const response = await fetch(API_URL + "/interview/simulation/start", {
           method: "POST",
 
@@ -507,6 +607,9 @@
               data.detail || "Nepodařilo se získat další otázku.",
             );
           }
+
+          // Aktualizujeme historii po úspěšné odpovědi AI.
+          renderSimulationChat();
 
           currentQuestion = data.next_question;
 

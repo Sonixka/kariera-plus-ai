@@ -28,7 +28,9 @@ def ask_ai(
     response_json_schema: dict | None = None,
     max_output_tokens: int = 3072,
     thinking_level: types.ThinkingLevel = types.ThinkingLevel.MINIMAL,
+    response_mime_type: str = "application/json",
 ) -> str:
+
     max_retries = 4
     last_error: Exception | None = None
 
@@ -55,7 +57,7 @@ def ask_ai(
                 config_options = {
                     "automatic_function_calling":
                         types.AutomaticFunctionCallingConfig(disable=True),
-                    "response_mime_type": "application/json",
+                    "response_mime_type": response_mime_type,
                     "max_output_tokens": max_output_tokens,
                     "thinking_config": types.ThinkingConfig(
                         thinking_level=thinking_level

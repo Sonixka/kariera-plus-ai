@@ -663,7 +663,117 @@ function updateStats() {
   document.getElementById("countRejected").textContent = rejected;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+}
+
+function aiJobCard(job) {
+  const hasScore = job.match_score !== null && job.match_score !== undefined;
+  const score = Number(job.match_score);
+  const level = score >= 80 ? "high" : score >= 50 ? "medium" : "low";
+  const description = new DOMParser()
+    .parseFromString(job.description || "", "text/html")
+    .body.textContent.trim();
+  const tags = (list, css) =>
+    (list || [])
+      .map((s) => `<span class="${css}">${escapeHtml(s)}</span>`)
+      .join("");
+
+  return `
+    <article class="ai-job-card ${hasScore && score >= 80 ? "ai-top-match" : ""}">
+      <div class="ai-card-head">
+        <h4>${escapeHtml(job.title)}</h4>
+        ${hasScore ? `<span class="ai-score-pill match-${level}">${score} % shoda</span>` : ""}
+      </div>
+      <div class="ai-card-meta">
+        ${job.company ? `<span>🏢 ${escapeHtml(job.company)}</span>` : ""}
+        ${job.location ? `<span>📍 ${escapeHtml(job.location)}</span>` : ""}
+        ${job.salary ? `<span>💰 ${escapeHtml(job.salary)}</span>` : ""}
+      </div>
+      ${
+        hasScore
+          ? `<div class="ai-card-skills">
+               ${job.matched_skills?.length ? `<div><strong>Umíš</strong>${tags(job.matched_skills, "skill-match")}</div>` : ""}
+               ${job.missing_skills?.length ? `<div><strong>Chybí</strong>${tags(job.missing_skills, "skill-missing")}</div>` : ""}
+             </div>
+             <p class="ai-card-tip">${escapeHtml(job.recommendation)}</p>`
+          : ""
+      }
+      ${
+        description
+          ? `<details class="ai-job-details">
+               <summary>Zobrazit podrobnosti</summary>
+               <div class="ai-job-description">${escapeHtml(description)}</div>
+             </details>`
+          : ""
+      }
+      ${
+        /^https?:\/\//i.test(job.url || "")
+          ? `<a class="ai-card-link" href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer">Otevřít nabídku →</a>`
+          : ""
+      }
+    </article>`;
+}
+
 async function searchWithAI() {
+  const value = (id) => document.getElementById(id).value.trim();
+  const results = document.getElementById("aiResults");
+  const button = document.getElementById("aiSearchButton");
+  const position = value("aiPosition");
+  const skills = value("aiSkills");
+
+  if (!position) {
+    showToast("⚠️ Zadej, jakou práci hledáš.");
+    return;
+  }
+
+  results.innerHTML = `<div class="ai-loading">🤖 Hledám vhodné pracovní nabídky...</div>`;
+  button.disabled = true;
+  button.textContent = "🤖 Hledám...";
+
+  try {
+    const response = await fetch(API_URL + "/ai/search", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        position,
+        location: value("aiLocation"),
+        skills,
+        workType: value("aiWorkType"),
+      }),
+    });
+
+    if (!response.ok) throw new Error("AI endpoint vrátil chybu.");
+
+    const data = await response.json();
+
+    if (data.jobs.length === 0) {
+      results.innerHTML = `<div class="ai-result-message">🔎 Nenašel jsem žádné odpovídající nabídky.</div>`;
+      return;
+    }
+
+    const jobs = [...data.jobs].sort((a, b) => b.match_score - a.match_score);
+
+    results.innerHTML = `
+      <h3 class="ai-results-title">Nalezené nabídky (${jobs.length})</h3>
+      ${skills ? "" : `<p class="ai-results-hint">💡 Doplň dovednosti a uvidíš, jak se k nabídkám hodíš.</p>`}
+      <div class="ai-job-results">${jobs.map(aiJobCard).join("")}</div>`;
+  } catch (error) {
+    console.error("AI hledání selhalo:", error);
+    results.innerHTML = `<div class="ai-result-error">❌ Nepodařilo se získat pracovní nabídky.</div>`;
+    showToast("❌ Chyba při AI hledání.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "🤖 Hledat pomocí AI";
+  }
+}
+/*
   const position = document.getElementById("aiPosition").value.trim();
   const location = document.getElementById("aiLocation").value.trim();
   const skills = document.getElementById("aiSkills").value.trim();
@@ -870,6 +980,7 @@ async function searchWithAI() {
   }
 }
 
+*/
 async function analyzeJob(id) {
   const job = allJobs.find((job) => job.id === id);
 

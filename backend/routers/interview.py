@@ -106,7 +106,10 @@ Vrať pouze samotnou otázku personalisty.
 
     start_time = time.perf_counter()
 
-    ai_response = ask_ai(prompt)
+    ai_response = ask_ai(
+    prompt,
+    response_mime_type="text/plain",
+)
 
     elapsed_time = time.perf_counter() - start_time
 
@@ -178,7 +181,10 @@ Vrať pouze samotnou otázku personalisty.
 
     start_time = time.perf_counter()
 
-    ai_response = ask_ai(prompt)
+    ai_response = ask_ai(
+    prompt,
+    response_mime_type="text/plain",
+)
 
     elapsed_time = time.perf_counter() - start_time
 
