@@ -42,7 +42,7 @@ async def ai_search(request: AISearchRequest):
         skills=request.skills,
     )
 
-    if request.workType:
+    if request.workType in ("part-time", "remote", "hybrid"):
         terms = WORK_TYPE_TERMS[request.workType]
         jobs = [
             job

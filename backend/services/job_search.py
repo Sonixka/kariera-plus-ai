@@ -195,7 +195,7 @@ def search_mpsv_jobs(
             # v názvu pozice. Popis používáme pouze jako
             # doplňkový signál.
             title_match = any(
-                term in title_lower
+                term in title_lower or term in description_lower
                 for term in search_terms
             )
 
@@ -258,7 +258,7 @@ def search_mpsv_jobs(
         # VÝSLEDEK
         # =====================================
 
-        if title_match and location_match and skills_match:
+        if title_match and location_match:
 
             salary_from = job.get("mesicniMzdaOd")
             salary_to = job.get("mesicniMzdaDo")
