@@ -27,7 +27,8 @@ def get_jobs(user_id: int = Depends(get_current_user)):
             contact,
             note
         FROM jobs
-        WHERE user_id = ?
+                WHERE user_id = ?
+        ORDER BY id DESC
     """, (user_id,))
 
     rows = cursor.fetchall()
