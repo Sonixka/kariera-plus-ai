@@ -401,7 +401,14 @@ function renderJobs(jobs) {
 
   list.innerHTML = "";
 
-  jobs.forEach((job) => {
+  jobs.forEach((rawJob) => {
+    // Ošetří všechny texty před vložením do stránky
+    const job = Object.fromEntries(
+      Object.entries(rawJob).map(([key, value]) => [
+        key,
+        typeof value === "string" ? escapeHtml(value) : value,
+      ]),
+    );
     const div = document.createElement("div");
     const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
     const isFavorite = favorites.includes(job.id);
@@ -507,7 +514,7 @@ function renderJobs(jobs) {
         <div class="job-buttons">
           <button
             class="edit-btn"
-            onclick='editJob(${JSON.stringify(job)})'>
+            onclick="editJob(allJobs.find((j) => j.id === ${job.id}))">
             ✏️ Upravit
           </button>
 
@@ -1066,4 +1073,11 @@ async function analyzeJob(id) {
 
 document.getElementById("closeAiModal").addEventListener("click", () => {
   document.getElementById("aiModal").style.display = "none";
+});
+
+// Po návratu do aplikace znovu načte nabídky
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    loadJobs().catch((error) => console.error("Obnovení selhalo:", error));
+  }
 });
