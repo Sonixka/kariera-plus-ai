@@ -268,23 +268,32 @@ def search_jooble(
             "JOOBLE_API_KEY není nastavený v .env"
         )
 
-    payload = {
-        "keywords": position,
-        "location": location,
-        "page": 1,
-    }
+    jobs = []
 
-    response = requests.post(
-        JOOBLE_API_URL,
-        json=payload,
-        timeout=30,
-    )
+    # Načte až 3 stránky výsledků z Jooble
+    for page in range(1, 4):
+        try:
+            response = requests.post(
+                JOOBLE_API_URL,
+                json={
+                    "keywords": position,
+                    "location": location,
+                    "page": page,
+                },
+                timeout=15,
+            )
+            response.raise_for_status()
+            page_jobs = response.json().get("jobs", [])
+        except requests.RequestException:
+            # Když selže až další stránka, necháme si, co už máme
+            if page == 1:
+                raise
+            break
 
-    response.raise_for_status()
+        if not page_jobs:
+            break
 
-    data = response.json()
-
-    jobs = data.get("jobs", [])
+        jobs.extend(page_jobs)
 
     results = []
 

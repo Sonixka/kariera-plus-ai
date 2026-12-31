@@ -30,6 +30,7 @@ async function loadJobs() {
   }
 
   allJobs = data;
+  await migrateFavorites(allJobs);
 
   const list = document.getElementById("jobs");
   const empty = document.getElementById("empty");
@@ -253,20 +254,47 @@ function sortJobs() {
   applyFilters();
 }
 
-async function toggleFavorite(id) {
-  let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+function saveFavorite(id, isFavorite) {
+  return fetch(`${API_URL}/jobs/${id}/favorite`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${localStorage.getItem("access_token")}`,
+    },
+    body: JSON.stringify({ is_favorite: isFavorite }),
+  });
+}
 
-  if (favorites.includes(id)) {
-    favorites = favorites.filter((favoriteId) => favoriteId !== id);
-    showToast("☆ Odebráno z oblíbených");
-  } else {
-    favorites.push(id);
-    showToast("⭐ Přidáno do oblíbených");
+async function toggleFavorite(id) {
+  const job = allJobs.find((j) => j.id === id);
+  if (!job) return;
+
+  const response = await saveFavorite(id, !job.is_favorite);
+  if (!response.ok) {
+    showToast("❌ Oblíbené se nepodařilo uložit.");
+    return;
   }
 
-  localStorage.setItem("favorites", JSON.stringify(favorites));
-
   await loadJobs();
+  showToast(
+    job.is_favorite ? "☆ Odebráno z oblíbených" : "⭐ Přidáno do oblíbených",
+  );
+}
+
+// Jednorázově přenese dřívější oblíbené z tohoto zařízení do databáze
+async function migrateFavorites(jobs) {
+  const oldIds = JSON.parse(localStorage.getItem("favorites")) || [];
+  if (oldIds.length === 0) return;
+
+  const failed = [];
+  for (const job of jobs.filter((j) => oldIds.includes(j.id))) {
+    const response = await saveFavorite(job.id, true);
+    if (response.ok) job.is_favorite = true;
+    else failed.push(job.id);
+  }
+
+  if (failed.length) localStorage.setItem("favorites", JSON.stringify(failed));
+  else localStorage.removeItem("favorites");
 }
 
 function showToast(message) {
@@ -410,8 +438,7 @@ function renderJobs(jobs) {
       ]),
     );
     const div = document.createElement("div");
-    const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
-    const isFavorite = favorites.includes(job.id);
+    const isFavorite = job.is_favorite;
 
     div.className = isFavorite
       ? "job job-animation favorite-job"
@@ -546,15 +573,7 @@ function renderJobs(jobs) {
 // STARÁ VERZE renderJobs - záloha
 
 function filterFavorites() {
-  const checkbox = document.getElementById("favoriteOnly");
-  const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
-
-  if (checkbox.checked) {
-    const favoriteJobs = allJobs.filter((job) => favorites.includes(job.id));
-    renderJobs(favoriteJobs);
-  } else {
-    renderJobs(allJobs);
-  }
+  applyFilters();
 }
 
 function searchJobs() {
@@ -605,8 +624,7 @@ function applyFilters() {
   const favoriteOnly = document.getElementById("favoriteOnly");
 
   if (favoriteOnly && favoriteOnly.checked) {
-    const favorites = JSON.parse(localStorage.getItem("favorites")) || [];
-    filteredJobs = filteredJobs.filter((job) => favorites.includes(job.id));
+    filteredJobs = filteredJobs.filter((job) => job.is_favorite);
   }
 
   // FILTR STATUSU
@@ -1039,7 +1057,7 @@ async function analyzeJob(id) {
       return;
     }
 
-    const analysis = data.analysis;
+    const analysis = escapeHtml(data.analysis);
     const sections = analysis.split(/\n(?=🎯|🛠️|💡|⚠️|💰|⭐)/);
 
     content.innerHTML = `

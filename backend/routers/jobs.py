@@ -1,6 +1,6 @@
 
 from fastapi import APIRouter, Depends, HTTPException
-from backend.models.job import Job, JobStatus
+from backend.models.job import Job, JobStatus, JobFavorite
 from backend.database.database import get_connection, DATABASE_URL
 from datetime import datetime
 from backend.services.job_search import search_jobs
@@ -25,7 +25,8 @@ def get_jobs(user_id: int = Depends(get_current_user)):
             salary,
             url,
             contact,
-            note
+            note,
+            is_favorite
         FROM jobs
                 WHERE user_id = ?
         ORDER BY id DESC
@@ -45,7 +46,8 @@ def get_jobs(user_id: int = Depends(get_current_user)):
             salary=row[6],
             url=row[7],
             contact=row[8],
-            note=row[9]
+            note=row[9],
+            is_favorite=bool(row[10])
         )
         for row in rows
     ]
@@ -244,3 +246,29 @@ def search_job_offers(
     location: str = "",
 ):
     return search_jobs(position, location)
+
+
+
+@router.put("/{job_id}/favorite")
+def update_job_favorite(
+    job_id: int,
+    data: JobFavorite,
+    user_id: int = Depends(get_current_user),
+):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE jobs SET is_favorite = ? WHERE id = ? AND user_id = ?",
+        (data.is_favorite, job_id, user_id),
+    )
+    updated_rows = cursor.rowcount
+    conn.commit()
+    conn.close()
+
+    if updated_rows == 0:
+        raise HTTPException(
+            status_code=404,
+            detail="Pracovní nabídka nebyla nalezena.",
+        )
+
+    return {"message": "Oblíbené aktualizováno"}
