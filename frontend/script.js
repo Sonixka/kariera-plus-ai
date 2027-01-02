@@ -717,6 +717,7 @@ function aiJobCard(job) {
         ${hasScore ? `<span class="ai-score-pill match-${level}">${score} % shoda</span>` : ""}
       </div>
       <div class="ai-card-meta">
+        ${job.source ? `<span>🔎 ${escapeHtml(job.source)}</span>` : ""}
         ${job.company ? `<span>🏢 ${escapeHtml(job.company)}</span>` : ""}
         ${job.location ? `<span>📍 ${escapeHtml(job.location)}</span>` : ""}
         ${job.salary ? `<span>💰 ${escapeHtml(job.salary)}</span>` : ""}
