@@ -1,6 +1,7 @@
-import json
 import os
-import urllib.request
+import time
+
+import ijson
 import requests
 
 
@@ -8,40 +9,44 @@ MPSV_URL = "https://data.mpsv.cz/od/soubory/volna-mista/volna-mista.json"
 
 DATA_DIR = "backend/data"
 DATA_FILE = os.path.join(DATA_DIR, "mpsv_jobs.json")
+MAX_AGE_SECONDS = 24 * 60 * 60
 
 
 def download_mpsv_data():
     os.makedirs(DATA_DIR, exist_ok=True)
+    temp_file = DATA_FILE + ".tmp"
 
     print("Stahuji data z MPSV...")
 
-    response = requests.get(
-        MPSV_URL,
-        timeout=120,
-    )
+    # stream=True: soubor se ukládá po kouscích, ne celý do paměti
+    with requests.get(MPSV_URL, stream=True, timeout=120) as response:
+        response.raise_for_status()
+        with open(temp_file, "wb") as file:
+            for chunk in response.iter_content(chunk_size=1024 * 1024):
+                file.write(chunk)
 
-    response.raise_for_status()
-
-    with open(DATA_FILE, "wb") as file:
-        file.write(response.content)
-
+    os.replace(temp_file, DATA_FILE)
     print("Data MPSV byla uložena.")
 
     return DATA_FILE
 
 
+def iter_mpsv_jobs():
+    """Vrací nabídky po jedné."""
+    with open(DATA_FILE, "rb") as file:
+        yield from ijson.items(file, "polozky.item", use_float=True)
+
+
 def load_mpsv_data():
-    if not os.path.exists(DATA_FILE):
+    too_old = (
+        not os.path.exists(DATA_FILE)
+        or time.time() - os.path.getmtime(DATA_FILE) > MAX_AGE_SECONDS
+    )
+    if too_old:
         download_mpsv_data()
 
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
-        data = json.load(file)
-
-    return data
+    return {"polozky": iter_mpsv_jobs()}
 
 
 if __name__ == "__main__":
-    file_path = download_mpsv_data()
-
-    print("Soubor byl uložen zde:")
-    print(file_path)
+    print("Soubor byl uložen zde:", download_mpsv_data())
