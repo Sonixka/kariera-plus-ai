@@ -198,6 +198,10 @@ def search_mpsv_jobs(
                 term in title_lower or term in description_lower
                 for term in search_terms
             )
+            
+            title_match = title_match or all(
+                word in title_lower for word in position_lower.split()
+            )
 
             # Python Developer musí být skutečně technická
             # vývojářská pozice.
@@ -628,7 +632,10 @@ def search_jobs(
         # OSTATNÍ POZICE
         # ---------------------------------------------
 
-        return position_lower in text
+                # Stačí, když nabídka obsahuje všechna slova, klidně i rozdělená
+        return position_lower in text or all(
+            word in title for word in position_lower.split()
+        )
 
     # =================================================
     # FILTRACE RELEVANTNÍCH VÝSLEDKŮ
@@ -674,18 +681,5 @@ def search_jobs(
         seen.add(key)
         unique_results.append(job)
 
-    # Málo nabídek ve městě: doplníme i z celé ČR
-    if location.strip() and len(unique_results) < 10:
-        for job in search_jobs(position=position, skills=skills):
-            key = tuple(
-                (job.get(field) or "").strip().lower()
-                for field in ("title", "company", "location")
-            )
-            if key not in seen:
-                seen.add(key)
-                place = job.get("location") or "Neuvedeno"
-                unique_results.append(
-                    {**job, "location": f"{place} (mimo {location})"}
-                )
 
     return unique_results
