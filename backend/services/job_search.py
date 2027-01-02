@@ -1,6 +1,7 @@
 from backend.mpsv_service import load_mpsv_data
 from backend.jooble_service import search_jooble
 from backend.startupjobs_service import search_startupjobs
+from backend.careerjet_service import search_careerjet
 
 
 def get_location(job):
@@ -372,6 +373,11 @@ def search_jobs(
         print(
             f"⚠️ Startup Jobs vyhledávání selhalo: {error}"
         )
+
+    try:
+        results.extend(search_careerjet(position=position, location=location))
+    except Exception as error:
+        print(f"⚠️ Careerjet vyhledávání selhalo: {error}")
 
         # =================================================
     # SPOLEČNÝ FILTR RELEVANCE

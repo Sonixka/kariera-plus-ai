@@ -62,3 +62,15 @@ async def serve_index():
     return FileResponse(FRONTEND_DIR / "index.html")
 
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+
+
+from fastapi import Request
+from backend.careerjet_service import visitor
+
+
+@app.middleware("http")
+async def remember_visitor(request: Request, call_next):
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip = forwarded.split(",")[0].strip() or request.client.host
+    visitor.set((ip, request.headers.get("user-agent", "Mozilla/5.0")))
+    return await call_next(request)
