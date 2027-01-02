@@ -251,7 +251,9 @@ def is_relevant_job(
     # OSTATNÍ POZICE
     # =================================================
 
-    return position_lower in text
+    return position_lower in text or all(
+        word in title_lower for word in position_lower.split()
+    )
 
 
 def search_jooble(
@@ -270,8 +272,8 @@ def search_jooble(
 
     jobs = []
 
-    # Načte až 3 stránky výsledků z Jooble
-    for page in range(1, 4):
+    # Načte až 5 stránek výsledků z Jooble
+    for page in range(1, 6):
         try:
             response = requests.post(
                 JOOBLE_API_URL,
